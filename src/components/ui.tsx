@@ -1,0 +1,11 @@
+'use client';
+import {useEffect} from 'react';import {Check, CircleAlert, ShieldCheck, type LucideIcon} from 'lucide-react';
+export function PageHeading({eyebrow,title,subtitle,action}:{eyebrow?:string;title:string;subtitle?:string;action?:React.ReactNode}){return <div className="page-heading"><div>{eyebrow&&<p className="eyebrow">{eyebrow}</p>}<h1 className="title">{title}</h1>{subtitle&&<p className="subtitle">{subtitle}</p>}</div>{action}</div>}
+export function Card({children,className='',style,role,'aria-modal':ariaModal,'aria-labelledby':ariaLabelledby}:{children:React.ReactNode;className?:string;style?:React.CSSProperties;role?:React.AriaRole;'aria-modal'?:boolean;'aria-labelledby'?:string}){return <section className={`card ${className}`} style={style} role={role} aria-modal={ariaModal} aria-labelledby={ariaLabelledby}>{children}</section>}
+export function CardHeading({title,action}:{title:string;action?:React.ReactNode}){return <div className="card-heading"><h2 className="card-title">{title}</h2>{action}</div>}
+export function Status({children,tone='blue'}:{children:React.ReactNode;tone?:'blue'|'green'|'warn'|'red'|'gray'}){return <span className={`tag ${tone==='blue'?'tag-blue':tone==='warn'?'tag-warn':tone==='red'?'tag-red':tone==='gray'?'tag-gray':''}`}>{tone==='green'&&<Check size={11}/>}{children}</span>}
+export function Toast({message,onDone}:{message:string;onDone:()=>void}){useEffect(()=>{const t=setTimeout(onDone,3000);return()=>clearTimeout(t)},[onDone]);return <div className="toast" role="status">{message}</div>}
+export function AllergyAlert({children}:{children:React.ReactNode}){return <div className="alert"><CircleAlert size={17} style={{flex:'0 0 auto',marginTop:1}}/><div><strong>Allergy information</strong><span>{children}</span></div></div>}
+export function PrivacyNote({children}:{children:React.ReactNode}){return <div className="offline-banner"><ShieldCheck size={15}/>{children}</div>}
+export function Metric({label,value,foot,icon:Icon}:{label:string;value:string|number;foot:string;icon:LucideIcon}){return <Card className="metric"><div className="metric-top"><span>{label}</span><span className="metric-icon"><Icon size={16}/></span></div><div className="metric-number">{value}</div><div className="metric-foot">{foot}</div></Card>}
+

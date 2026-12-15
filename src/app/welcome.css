@@ -1,0 +1,43 @@
+body:has(.welcome-page){background:#fff}
+.welcome-page{min-height:100svh;padding:0 6%;background:#fff;display:flex;flex-direction:column;color:#19354a}
+.welcome-header{height:76px;flex:0 0 76px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #edf1f4}
+.welcome-brand{display:flex;align-items:center;gap:10px;font:800 18px 'Manrope',sans-serif;letter-spacing:-.6px}
+.welcome-brand-mark{height:38px;width:38px;border-radius:13px;background:#3978a5;color:#fff;display:grid;place-items:center}
+.welcome-brand-ai{color:#4b8daf}.welcome-brand small{display:block;font:500 9px 'DM Sans',sans-serif;color:#93a3af;letter-spacing:.08em;text-transform:uppercase;margin-top:2px}
+.welcome-top-link{min-height:40px;padding:0 15px;border:1px solid #e0e9ee;border-radius:9px;display:flex;align-items:center;gap:8px;color:#416c86;font-size:12px;font-weight:700;transition:background .18s,border-color .18s}
+.welcome-top-link:hover{background:#f2f7f9;border-color:#cbdce5}
+.welcome-hero{width:100%;max-width:1320px;flex:1;margin:0 auto;display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);gap:6%;align-items:center;padding:48px 0 52px}
+.welcome-copy{width:100%;max-width:560px}
+.welcome-kicker{display:inline-flex;align-items:center;gap:9px;color:#5587a3;letter-spacing:.14em;font-size:10px;font-weight:700;margin-bottom:20px}
+.welcome-kicker-dot{height:7px;width:7px;background:#64aaa0;border-radius:50%;box-shadow:0 0 0 4px #eaf5f2}
+.welcome-copy h1{font:700 clamp(42px,4.5vw,62px)/1.1 'Manrope',sans-serif;letter-spacing:-2.7px;margin:0;color:#19354a}
+.welcome-copy h1 span{color:#4d8ba6}
+.welcome-description{max-width:490px;color:#718597;font-size:15px;line-height:1.8;margin:20px 0}
+.welcome-highlights{display:grid;gap:11px;margin:0 0 17px;color:#45677c;font-size:12px}
+.welcome-highlights span{display:flex;align-items:center;gap:10px;line-height:1.45}
+.welcome-highlights svg{color:#57938d;flex:0 0 17px}
+.welcome-promise{display:flex;align-items:center;gap:9px;color:#568478;font-size:11px;margin:0 0 25px}
+.welcome-promise svg{flex:0 0 auto}
+.welcome-role-heading{font-size:12px;font-weight:700;color:#38556b;margin-bottom:11px}
+.welcome-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.welcome-role-card{min-height:76px;padding:14px;border-radius:11px;border:1px solid #e2eaf0;display:flex;align-items:center;justify-content:space-between;gap:12px;transition:transform .18s,box-shadow .18s,border-color .18s}
+.welcome-role-card:hover{transform:translateY(-2px);box-shadow:0 9px 22px #26435a12;border-color:#bcd1dc}
+.welcome-role-card.patient{background:#f1f7fa;color:#3e7899}.welcome-role-card.doctor{background:#f2f7f5;color:#4a8578}
+.welcome-role-card strong,.welcome-role-card small{display:block}.welcome-role-card strong{font-size:12px}.welcome-role-card small{font-size:10px;color:#718697;line-height:1.45;margin-top:5px}
+.welcome-demo-note{font-size:10px;color:#92a2ae;margin-top:11px}
+.welcome-gallery-wrap{width:100%;max-width:590px;justify-self:end;padding:19px 21px 16px;background:#f6f9fa;border:1px solid #edf1f2;border-radius:20px;box-shadow:0 22px 65px #29445a0c}
+.welcome-gallery-heading{display:flex;align-items:center;justify-content:space-between;color:#8298a6;font-size:9px;font-weight:700;letter-spacing:.13em;margin:0 2px 13px}
+.welcome-gallery-heading span:last-child{letter-spacing:.06em}.welcome-gallery-heading i{display:inline-block;width:4px;height:4px;background:#70a79d;border-radius:50%;vertical-align:middle;margin:0 5px}
+.care-gallery-grid{height:390px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:30px 140px 30px 140px 30px;gap:9px}
+.care-gallery-cell{position:relative;min-width:0;overflow:hidden;border-radius:12px;background:#dce9ec;box-shadow:0 3px 12px #29465a14}
+.care-gallery-cell:after{content:'';position:absolute;inset:35% 0 0;background:linear-gradient(transparent,#102d3ab8);pointer-events:none}
+.care-gallery-cell img{height:100%;width:100%;object-fit:cover;display:block;transition:transform .35s}.care-gallery-cell:hover img{transform:scale(1.04)}
+.gallery-cell-one{grid-column:2;grid-row:1/3}.gallery-cell-two{grid-column:1;grid-row:2/4}.gallery-cell-three{grid-column:1;grid-row:4/6}.gallery-cell-four{grid-column:2;grid-row:3/5}
+.gallery-caption{position:absolute;z-index:1;left:12px;right:10px;bottom:11px;color:#fff;font-size:11px;font-weight:600;text-shadow:0 1px 6px #18334475}
+.welcome-gallery-foot{display:flex;align-items:center;gap:10px;margin:13px 2px 0}.welcome-gallery-pulse{height:32px;width:32px;flex:0 0 32px;background:#e6f0f1;color:#4e8793;border-radius:10px;display:grid;place-items:center}
+.welcome-gallery-foot strong,.welcome-gallery-foot small{display:block}.welcome-gallery-foot strong{font-size:11px}.welcome-gallery-foot small{font-size:10px;color:#8295a1;line-height:1.4;margin-top:3px}
+.welcome-footer{min-height:54px;border-top:1px solid #edf1f4;display:flex;align-items:center;justify-content:space-between;gap:15px;color:#8295a1;font-size:10px}
+.welcome-footer>span:first-child{font-weight:700;color:#617d90}.welcome-footer a{display:flex;align-items:center;gap:5px;color:#547b92;font-weight:600}.welcome-footer a:hover{color:#2e78a2}
+@media(max-width:1000px){.welcome-page{padding:0 5%}.welcome-hero{grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);gap:4%;padding:38px 0}.welcome-copy h1{font-size:clamp(38px,5vw,52px);letter-spacing:-2px}.welcome-description{font-size:14px}.welcome-gallery-wrap{padding:14px}.care-gallery-grid{height:350px;grid-template-rows:25px 125px 25px 125px 25px;gap:8px}}
+@media(max-width:700px){.welcome-page{padding:0 20px}.welcome-header{height:68px;flex-basis:68px}.welcome-hero{grid-template-columns:1fr;gap:28px;padding:34px 0 30px}.welcome-copy{max-width:none}.welcome-copy h1{font-size:clamp(38px,9vw,48px);letter-spacing:-1.8px}.welcome-kicker{margin-bottom:14px}.welcome-description{font-size:13px;line-height:1.7;margin:15px 0}.welcome-highlights{gap:9px}.welcome-promise{margin-bottom:20px}.welcome-gallery-wrap{justify-self:center;max-width:520px;width:100%;padding:13px}.care-gallery-grid{height:330px;grid-template-rows:22px 122px 22px 122px 22px;gap:8px}.welcome-footer{padding:12px 0;flex-wrap:wrap;justify-content:center;text-align:center}.welcome-footer>span:nth-child(2){display:none}}
+@media(max-width:400px){.welcome-page{padding:0 15px}.welcome-copy h1{font-size:36px}.welcome-actions{grid-template-columns:1fr}.welcome-role-card{min-height:62px}.care-gallery-grid{height:280px;grid-template-rows:18px 105px 18px 105px 18px}}

@@ -1,0 +1,19 @@
+'use client';
+
+import Link from 'next/link';
+import {useEffect,useState} from 'react';
+import {Activity,ArrowUpRight,ChevronRight,ClipboardList,Plus,Users} from 'lucide-react';
+import {Card,CardHeading,Metric,PageHeading,Status} from '@/components/ui';
+
+type Patient={id:string;name:string;latestVisit:{occurred_at:string;institution:string;reason:string}|null};
+export default function DoctorDashboard(){
+ const [patients,setPatients]=useState<Patient[]>([]);const [loading,setLoading]=useState(true);const [error,setError]=useState('');
+ async function load(){setLoading(true);setError('');try{const response=await fetch('/api/doctor/patients',{cache:'no-store'});const body=await response.json();if(!response.ok)throw new Error(body.error||'Could not load authorized patients.');setPatients(body.patients);}catch(cause){setError(cause instanceof Error?cause.message:'Could not load authorized patients.');}finally{setLoading(false);}}
+ useEffect(()=>{void load();},[]);
+ return <div className="page"><PageHeading eyebrow="Clinical workspace" title="Doctor dashboard" subtitle="Patient access and clinical records shared with your account." action={<Link className="btn btn-primary" href="/doctor/patients"><Users size={15}/> Find a patient</Link>}/>
+  {error&&<div className="alert" role="alert"><span>{error}</span><button className="btn btn-secondary" onClick={()=>void load()}>Retry</button></div>}
+  <div className="grid grid-2"><Metric label="Authorized patients" value={loading?'—':patients.length} foot="Visible under active sharing permissions" icon={Users}/><Metric label="Recent visit records" value={loading?'—':patients.filter(patient=>patient.latestVisit).length} foot="Patients with at least one visit" icon={Activity}/></div>
+  <div style={{height:16}}/><div className="grid grid-2"><Card className="section-card"><CardHeading title="Patient access" action={<Link className="text-link" href="/doctor/patients">View all <ChevronRight size={13} style={{verticalAlign:'middle'}}/></Link>}/>{loading?<div className="record-preview" role="status">Loading authorized patients…</div>:patients.slice(0,5).map(patient=><div className="list-row" key={patient.id}><div className="avatar">{patient.name.split(/\s+/).map(part=>part[0]).slice(0,2).join('').toUpperCase()}</div><div className="row-main"><div className="row-title">{patient.name}</div><div className="row-sub">Patient ID {patient.id.slice(0,8)} · {patient.latestVisit?`Last visit ${new Date(patient.latestVisit.occurred_at).toLocaleDateString('en-IN')}`:'No visit records'}</div></div><Link className="btn btn-soft" href={`/doctor/patients/${patient.id}`}>Open</Link></div>)}{!loading&&!patients.length&&<div className="record-preview"><p>No patients have shared records with this doctor account.</p></div>}</Card>
+   <Card className="section-card"><CardHeading title="Clinical tools" action={<Status tone="blue">Authorized access only</Status>}/><div className="list"><Link className="list-row" href="/doctor/briefing"><div className="row-icon"><Activity size={16}/></div><div className="row-main"><div className="row-title">Prepare a record summary</div><div className="row-sub">Requires a consultation reason and an authorized patient</div></div><ArrowUpRight size={15}/></Link><Link className="list-row" href="/doctor/consultation/new"><div className="row-icon"><Plus size={16}/></div><div className="row-main"><div className="row-title">Create a visit record</div><div className="row-sub">Patient must grant permission to add clinical records</div></div><ArrowUpRight size={15}/></Link><Link className="list-row" href="/doctor/share/redeem"><div className="row-icon"><ClipboardList size={16}/></div><div className="row-main"><div className="row-title">Redeem a patient sharing pass</div><div className="row-sub">One-time read-only patient authorization</div></div><ArrowUpRight size={15}/></Link></div></Card></div>
+ </div>;
+}

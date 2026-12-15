@@ -1,0 +1,29 @@
+import {NextResponse} from 'next/server';
+import {createClient} from '@/lib/supabase/server';
+
+const fail=(message:string,status=400)=>NextResponse.json({error:message},{status});
+export async function POST(request:Request){
+ const supabase=await createClient();const {data:{user}}=await supabase.auth.getUser();if(!user)return fail('Sign in with an authorized doctor account.',401);
+ const {data:profile,error:profileError}=await supabase.from('profiles').select('role').eq('id',user.id).maybeSingle();if(profileError||profile?.role!=='doctor')return fail('Only doctors can create visit records.',403);
+ let body:any;try{body=await request.json();}catch{return fail('Enter valid visit details.');}
+ const patientId=typeof body.patientId==='string'?body.patientId:'';
+ const reason=typeof body.reason==='string'?body.reason.trim().slice(0,1000):'';
+ const diagnosis=typeof body.diagnosis==='string'?body.diagnosis.trim().slice(0,300):null;
+ const medicine=typeof body.medicine==='string'?body.medicine.trim().slice(0,160):null;
+ const dosage=typeof body.dosage==='string'?body.dosage.trim().slice(0,120):null;
+ const frequency=typeof body.frequency==='string'?body.frequency.trim().slice(0,120):null;
+ const duration=typeof body.duration==='string'?body.duration.trim().slice(0,80):null;
+ const investigation=typeof body.investigation==='string'?body.investigation.trim().slice(0,200):null;
+ const followUp=typeof body.followUp==='string'?body.followUp.trim().slice(0,1000):null;
+ const ingredients=Array.isArray(body.ingredients)?body.ingredients.filter((item:any)=>typeof item==='string').map((item:string)=>item.trim().slice(0,120)).filter(Boolean).slice(0,30):[];
+ if(!patientId||reason.length<3)return fail('Choose an authorized patient and enter the consultation reason.');
+ if(medicine&&(!dosage||!frequency))return fail('Enter the dose and frequency for the medicine.');
+ const {data,error}=await supabase.rpc('create_doctor_consultation',{target_patient:patientId,visit_reason:reason,diagnosis_name:diagnosis,medicine_name:medicine,medicine_dosage:dosage,medicine_frequency:frequency,medicine_duration:duration,medicine_ingredients:ingredients,investigation_name:investigation,follow_up_instructions:followUp,allergy_reviewed:body.allergyReviewed===true});
+ if(error){
+  const message=error.message.includes('authorized')?'Patient has not authorized adding clinical records.':error.message.includes('allergy conflict')?'Potential allergy conflict. Verify ingredients and confirm review before saving.':error.message;
+  return fail(message,error.message.includes('authorized')||error.message.includes('allergy conflict')?403:400);
+ }
+ const saved=Array.isArray(data)?data[0]:data;
+ if(!saved?.visit_id)return fail('Visit was not saved. Please retry.',500);
+ return NextResponse.json({visitId:saved.visit_id,allergyConflict:Boolean(saved.allergy_conflict)},{status:201});
+}
