@@ -10,7 +10,7 @@ import '@fontsource/onest/500.css';
 import '@fontsource/onest/600.css';
 import './welcome.css';
 import './hero.css';
-import './auth/login/login.css';
+import './buttons.css';
 import { AppShell } from '@/components/app-shell';
 
 export const metadata: Metadata = {
