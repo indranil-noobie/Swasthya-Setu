@@ -2,7 +2,6 @@
 
 import {useSyncExternalStore} from 'react';
 import type {MedicalRecord,Medication} from './data';
-import {createClient} from './supabase/client';
 
 type State={records:MedicalRecord[];medicines:Medication[];loading:boolean;error:string;};
 const initial:State={records:[],medicines:[],loading:true,error:''};
@@ -18,9 +17,6 @@ function hydrate(){
  state={...state,loading:true,error:''};
  hydrationPromise=(async()=>{
   try{
-   const supabase=createClient();
-   const {data:{user},error:authError}=await supabase.auth.getUser();
-   if(authError||!user)throw new Error('Sign in to access your health records.');
    const [recordsResponse,medicinesResponse]=await Promise.all([fetch('/api/patient/records',{cache:'no-store'}),fetch('/api/patient/medicines',{cache:'no-store'})]);
    const [{records},{medicines}]=await Promise.all([readJson<{records:MedicalRecord[]}>(recordsResponse),readJson<{medicines:Medication[]}>(medicinesResponse)]);
    state={...state,records,medicines,loading:false,error:''};

@@ -17,7 +17,9 @@ export async function proxy(request:NextRequest){
    },
   },
  });
- const {data:{user}}=await supabase.auth.getUser();
+ // getClaims checks the token locally when the project uses asymmetric signing keys.
+ const {data:claimsData}=await supabase.auth.getClaims();
+ const user=claimsData?.claims?{id:claimsData.claims.sub}:null;
  const pathname=request.nextUrl.pathname;
  const isProtected=pathname.startsWith('/patient')||pathname.startsWith('/doctor');
  if(isProtected&&!user){
@@ -35,4 +37,4 @@ export async function proxy(request:NextRequest){
  return response;
 }
 
-export const config={matcher:['/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)']};
+export const config={matcher:['/((?!api/|_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)']};

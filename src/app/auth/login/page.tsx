@@ -1,6 +1,6 @@
 'use client';
 
-import {useState} from 'react';
+import {Suspense,useState} from 'react';
 import {useRouter,useSearchParams} from 'next/navigation';
 import Link from 'next/link';
 import {ArrowLeft,HeartPulse,LockKeyhole,Mail,ShieldCheck} from 'lucide-react';
@@ -15,7 +15,7 @@ const loginImages=[
  'https://images.unsplash.com/photo-1584982751601-97dcc096659c?auto=format&fit=crop&w=1200&q=85',
 ];
 
-export default function Login(){
+function LoginForm(){
  const router=useRouter();
  const searchParams=useSearchParams();
  const initialRole=searchParams.get('role')==='doctor'?'doctor':'patient';
@@ -64,4 +64,8 @@ export default function Login(){
   </section>
   {toast&&<Toast message={toast} onDone={()=>setToast('')}/>}
  </main>;
+}
+
+export default function Login(){
+ return <Suspense fallback={null}><LoginForm/></Suspense>;
 }
