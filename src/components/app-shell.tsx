@@ -1,5 +1,6 @@
 'use client';
 import Link from 'next/link';import {usePathname,useRouter} from 'next/navigation';import {useEffect,useState} from 'react';import {Activity,ClipboardList,FileText,HeartPulse,Home,LayoutDashboard,LogOut,Pill,Plus,ShieldCheck,UserRound,Users,QrCode} from 'lucide-react';import {createClient} from '@/lib/supabase/client';
+import LiquidGlassExpandableSidebar from '@/components/liquid-glass-sidebar';
 const patientNav=[
  {label:'Home',href:'/patient/dashboard',icon:Home},
  {label:'Medical history',href:'/patient/history',icon:Activity},
@@ -17,18 +18,19 @@ const doctorNav=[
 
 export function AppShell({children}:{children:React.ReactNode}){
  const pathname=usePathname();
- if(pathname==='/'||pathname.startsWith('/auth')) return <>{children}</>;
  const router=useRouter();
  const routeRole=pathname.startsWith('/doctor')?'doctor':'patient';
  const [role,setRole]=useState<'patient'|'doctor'>(routeRole);
  const [signingOut,setSigningOut]=useState(false);
  const [signOutError,setSignOutError]=useState('');
  const [accountName,setAccountName]=useState('');
+ const [sidebarOpen,setSidebarOpen]=useState(true);
  useEffect(()=>{
   if('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(()=>{});
  },[]);
  useEffect(()=>{setRole(routeRole);},[routeRole]);
  useEffect(()=>{let cancelled=false;fetch('/api/account/profile',{cache:'no-store'}).then(async response=>{const body=await response.json();if(response.ok&&!cancelled)setAccountName(body.name||'');}).catch(()=>{});return()=>{cancelled=true};},[pathname]);
+ if(pathname==='/'||pathname.startsWith('/auth')) return <>{children}</>;
  const nav=role==='patient'?patientNav:doctorNav;
  const active=(href:string)=>href===pathname||
   (href==='/doctor/consultation/new'&&pathname.startsWith('/doctor/consultation/'))||
@@ -39,15 +41,15 @@ export function AppShell({children}:{children:React.ReactNode}){
   ?[patientNav[0],patientNav[1],{label:'Add',href:'/patient/upload',icon:Plus},patientNav[2],patientNav[4]]
   :[doctorNav[0],doctorNav[1],{label:'Add visit',href:'/doctor/consultation/new',icon:Plus},doctorNav[3]];
  return <div className="app-layout">
-  <aside className="sidebar">
-   <Link className="brand" href={role==='patient'?'/patient/dashboard':'/doctor/dashboard'}>
-    <div className="brand-icon"><HeartPulse size={20}/></div>
-    <div><div className="brand-name">carebridge<span>AI</span></div><div className="brand-sub">Continuity of care</div></div>
-   </Link>
-   <div className="nav-label">{role==='patient'?'Your health':'Clinical workspace'}</div>
-   <nav className="nav-list">{nav.map(item=><Link className={`nav-link ${active(item.href)?'active':''}`} href={item.href} key={item.href}><item.icon size={17} strokeWidth={1.8}/>{item.label}</Link>)}</nav>
-   {role==='patient'&&<><div className="side-spacer"/><div className="side-card"><div className="side-card-title">Your health, in one place</div><p className="side-card-copy">Your records stay with you. Share them securely with your care team.</p><Link className="side-card-link" href="/patient/share">Manage sharing →</Link></div></>}
-   <div className="account"><div className="avatar">{accountName?accountName.split(/\s+/).map(part=>part[0]).slice(0,2).join('').toUpperCase():'CB'}</div><div><div className="account-name">{accountName||'CareBridge account'}</div><div className="account-role">{role==='patient'?'Patient account':'Doctor account'}</div></div></div>
+  <aside className="glass-side" data-expanded={sidebarOpen}>
+   <LiquidGlassExpandableSidebar
+    theme="light" accent="#3877aa" brand="carebridge AI" brandDetail="Continuity of care" brandIcon={<HeartPulse size={18}/>}
+    expanded={sidebarOpen} onExpandedChange={setSidebarOpen}
+    activeId={nav.find(item=>active(item.href))?.href}
+    groups={[{label:role==='patient'?'Your health':'Clinical workspace',items:nav.map(item=>({id:item.href,label:item.label,href:item.href,icon:<item.icon/>}))}]}
+    account={{id:role==='patient'?'/patient/profile':undefined,name:accountName||'CareBridge account',detail:role==='patient'?'Patient account':'Doctor account',initials:accountName?accountName.split(/\s+/).map(part=>part[0]).slice(0,2).join('').toUpperCase():'CB',href:role==='patient'?'/patient/profile':'/doctor/dashboard'}}
+    onNavigate={(item,event)=>{event.preventDefault();router.push(item.href);}}
+   />
   </aside>
   <main className="main">
    <header className="topbar"><div className="crumb">CareBridge <span style={{color:'#bdc7cf',margin:'0 8px'}}>›</span><strong>{heading}</strong></div>

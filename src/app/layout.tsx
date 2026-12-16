@@ -1,6 +1,15 @@
 import type { Metadata, Viewport } from 'next';
 import './globals.css';
+import '@fontsource/kalnia/200.css';
+import '@fontsource/kalnia/300.css';
+import '@fontsource/kalnia/400.css';
+import '@fontsource/kalnia/700.css';
+import '@fontsource/onest/300.css';
+import '@fontsource/onest/400.css';
+import '@fontsource/onest/500.css';
+import '@fontsource/onest/600.css';
 import './welcome.css';
+import './hero.css';
 import './auth/login/login.css';
 import { AppShell } from '@/components/app-shell';
 
