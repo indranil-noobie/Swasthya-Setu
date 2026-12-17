@@ -11,6 +11,11 @@ async function call(url:string,init?:RequestInit){
  return data;
 }
 
+const listStyle:React.CSSProperties={listStyle:'none',margin:0,padding:0,display:'grid',gap:10};
+const rowStyle:React.CSSProperties={display:'flex',gap:12,alignItems:'center',justifyContent:'space-between',flexWrap:'wrap',padding:'12px 14px',borderRadius:14,background:'rgba(255,255,255,.7)'};
+const textStyle:React.CSSProperties={flex:'1 1 240px',minWidth:0,overflowWrap:'anywhere',lineHeight:1.55};
+const buttonsStyle:React.CSSProperties={display:'flex',gap:8,flexWrap:'wrap',flex:'0 0 auto'};
+
 export default function CareMemory(){
  const [items,setItems]=useState<Item[]>([]);
  const [text,setText]=useState('');
@@ -34,25 +39,28 @@ export default function CareMemory(){
  const correct=(m:Item)=>{const next=window.prompt('Correct this memory',m.text)?.trim();if(next&&next!==m.text)change('/api/patient/memory',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:m.id,text:next})});};
  const remove=(m:Item)=>{if(window.confirm('Remove this memory?'))change(`/api/patient/memory?id=${m.id}`,{method:'DELETE'});};
  const prepare=()=>run('brief',async()=>setBrief(await call(`/api/patient/memory?q=${encodeURIComponent(question)}`)));
- const list=(rows:Item[])=><ul>{rows.map(m=><li key={m.id}>{m.text}<small> · {(m.said_at||m.learned_at||'').slice(0,10)}</small></li>)}</ul>;
+ const dateOf=(m:Item)=>(m.said_at||m.learned_at||'').slice(0,10);
 
  return <div className="page memory-page">
   <h1>Care memory</h1>
   <p>Note things as they happen. Before your next visit, get them back in one place.</p>
   {error&&<p role="alert" className="memory-error">{error}</p>}
-  <section className="record-preview">
-   <h2>{items.length?'Add an update':'Save your first note'}</h2>
-   <textarea rows={3} value={text} onChange={e=>setText(e.target.value)} placeholder="Example: I feel dizzy in the mornings since starting the new tablet."/>
-   <button onClick={save} disabled={!!busy||!text.trim()}>{busy==='save'?'Saving…':'Save to memory'}</button>
+  <section className="record-preview" style={{display:'grid',gap:10,marginBottom:14}}>
+   <h2 style={{margin:0}}>{items.length?'Add an update':'Save your first note'}</h2>
+   <textarea rows={3} style={{width:'100%',boxSizing:'border-box'}} value={text} onChange={e=>setText(e.target.value)} placeholder="Example: I feel dizzy in the mornings since starting the new tablet."/>
+   <div><button onClick={save} disabled={!!busy||!text.trim()}>{busy==='save'?'Saving…':'Save to memory'}</button></div>
   </section>
-  <section className="record-preview">
-   <h2>Prepare for my visit</h2>
-   <button onClick={prepare} disabled={!!busy}>{busy==='brief'?'Retrieving…':'Retrieve my visit summary'}</button>
-   {brief&&<><p>{brief.answer}</p>{brief.memories.length>0&&<><h3>Based on</h3>{list(brief.memories)}</>}</>}
+  <section className="record-preview" style={{display:'grid',gap:10,marginBottom:14}}>
+   <h2 style={{margin:0}}>Prepare for my visit</h2>
+   <div><button onClick={prepare} disabled={!!busy}>{busy==='brief'?'Retrieving…':'Retrieve my visit summary'}</button></div>
+   {brief&&<><p style={{margin:0,lineHeight:1.6}}>{brief.answer}</p>{brief.memories.length>0&&<><h3 style={{margin:'6px 0 0'}}>Based on</h3><ul style={listStyle}>{brief.memories.map(m=><li key={m.id} style={rowStyle}><span style={textStyle}>{m.text}<small style={{marginLeft:6,opacity:.75}}>· {dateOf(m)}</small></span></li>)}</ul></>}</>}
   </section>
-  <section className="record-preview">
-   <h2>Remembered so far</h2>
-   {items.length?<ul>{items.map(m=><li key={m.id}>{m.text}<small> · {(m.said_at||m.learned_at||'').slice(0,10)}</small> <button onClick={()=>correct(m)} disabled={!!busy}>Correct</button> <button onClick={()=>remove(m)} disabled={!!busy}>Remove</button></li>)}</ul>:<p>Nothing saved yet.</p>}
+  <section className="record-preview" style={{display:'grid',gap:10}}>
+   <h2 style={{margin:0}}>Remembered so far</h2>
+   {items.length?<ul style={listStyle}>{items.map(m=><li key={m.id} style={rowStyle}>
+    <span style={textStyle}>{m.text}<small style={{marginLeft:6,opacity:.75}}>· {dateOf(m)}</small></span>
+    <span style={buttonsStyle}><button onClick={()=>correct(m)} disabled={!!busy}>Correct</button><button onClick={()=>remove(m)} disabled={!!busy}>Remove</button></span>
+   </li>)}</ul>:<p style={{margin:0}}>Nothing saved yet.</p>}
   </section>
  </div>;
 }
