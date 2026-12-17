@@ -17,7 +17,7 @@ export default function Home(){
   <section id="hero">
    <div className="hero__dome-wrap" aria-hidden="true"><div className="hero__dome"/></div>
    <div className="hero__head">
-    <h1 className="hero__mark"><span className="u-sr">Swasthya Setu</span><span className="hero__visual" aria-hidden="true" style={{'--len':15} as CSSProperties}><span className="hero__half hero__half--l"><span className="hero__word hero__word--soft">swasthya</span></span><span className="hero__half hero__half--r"><span className="hero__word hero__word--bold">setu</span></span></span></h1>
+    <h1 className="hero__mark"><span className="u-sr">Swasthya Setu</span><span className="hero__visual" aria-hidden="true" style={{'--len':16} as CSSProperties}><span className="hero__half hero__half--l"><span className="hero__word hero__word--soft">swasthya&nbsp;</span></span><span className="hero__half hero__half--r"><span className="hero__word hero__word--bold">setu</span></span></span></h1>
     <p className="hero__tag m-text-3"><span>20</span><span className="hero__tag-line" aria-hidden="true"/><span className="hero__tag-text">Your health story, connected across every visit</span><span className="hero__tag-line" aria-hidden="true"/><span>26</span></p>
    </div>
    <div className="hero__lede">

@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import {useCallback,useEffect,useState} from 'react';
 import {Download,Eye,FileText,Plus} from 'lucide-react';
-import {Card,CardHeading,PageHeading,Status} from '@/components/ui';
+import {Card,PageHeading,Status} from '@/components/ui';
 
 type DocumentRow={id:string;title:string;date:string|null;mimeType:string;status:string;url:string|null};
 export default function ReportsPage(){
@@ -13,7 +13,11 @@ export default function ReportsPage(){
  return <div className="page"><PageHeading eyebrow="Your documents" title="Reports" subtitle="Open private documents attached to your health history." action={<Link className="btn btn-primary" href="/patient/upload"><Plus size={15}/> Add a report</Link>}/>
   {error&&<div className="alert" role="alert"><span>{error}</span><button className="btn btn-secondary" onClick={()=>void load()}>Retry</button></div>}
   <Card className="section-card"><div className="card-heading"><h2 className="card-title">Uploaded documents</h2><Status tone="gray">{loading?'Loading…':`${documents.length} documents`}</Status></div>
-   {loading?<div className="record-preview" role="status">Loading your documents…</div>:documents.map(document=><div className="report-card" key={document.id}><div className="report-file"><FileText size={23}/></div><div className="row-main"><div className="row-title">{document.title}</div><div className="row-sub">{document.date||'Date not provided'} · {document.mimeType}</div><div className="row-sub" style={{marginTop:6}}>{document.status==='clinician_confirmed'?'Clinician confirmed':'Patient reported'}</div></div>{document.url?<><a className="icon-btn" aria-label={`Preview ${document.title}`} href={document.url} target="_blank" rel="noreferrer"><Eye size={15}/></a><a className="icon-btn" aria-label={`Download ${document.title}`} href={document.url} download={document.title}><Download size={15}/></a></>:<span className="row-sub">Preview unavailable</span>}</div>)}
+   {loading?<div className="record-preview" role="status">Loading your documents…</div>:<div style={{display:'grid',gap:10}}>{documents.map(document=><div key={document.id} style={{display:'flex',alignItems:'center',gap:14,flexWrap:'wrap',padding:14,borderRadius:16,background:'rgba(255,255,255,.7)'}}>
+    <div style={{width:46,height:46,flex:'0 0 46px',borderRadius:'50%',background:'#ffffff',display:'grid',placeItems:'center'}}><FileText size={22}/></div>
+    <div style={{flex:'1 1 200px',minWidth:0}}><div className="row-title" style={{overflowWrap:'anywhere'}}>{document.title}</div><div className="row-sub">{document.date||'Date not provided'} · {document.mimeType}</div><div className="row-sub" style={{marginTop:4}}>{document.status==='clinician_confirmed'?'Clinician confirmed':'Patient reported'}</div></div>
+    {document.url?<div style={{display:'flex',gap:8,flexWrap:'wrap'}}><a className="btn btn-secondary" href={document.url} target="_blank" rel="noreferrer"><Eye size={14}/> Preview</a><a className="btn btn-secondary" href={document.url} download={document.title}><Download size={14}/> Download</a></div>:<span className="row-sub">Preview unavailable</span>}
+   </div>)}</div>}
    {!loading&&!documents.length&&!error&&<div className="record-preview"><p>No documents uploaded yet. Add a record and attach a report or prescription.</p><Link className="text-link" href="/patient/upload">Upload a document →</Link></div>}
   </Card>
  </div>;

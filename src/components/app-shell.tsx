@@ -1,6 +1,7 @@
 'use client';
 import Link from 'next/link';import {usePathname,useRouter} from 'next/navigation';import {useEffect,useState} from 'react';import {Activity,ClipboardList,FileText,HeartPulse,Home,LayoutDashboard,LogOut,Pill,Plus,ShieldCheck,UserRound,Users,QrCode} from 'lucide-react';import {createClient} from '@/lib/supabase/client';
 import {demoRole,exitDemo} from '@/lib/demo-mode';
+import {LanguageToggle} from '@/components/language-toggle';
 import {AppBackground} from '@/components/app-background';
 import LiquidGlassExpandableSidebar from '@/components/liquid-glass-sidebar';
 const patientNav=[
@@ -38,7 +39,7 @@ export function AppShell({children}:{children:React.ReactNode}){
  useEffect(()=>{if(!inApp)return;let cancelled=false;fetch('/api/account/profile',{cache:'no-store'}).then(async response=>{const body=await response.json();if(response.ok&&!cancelled)setAccountName(body.name||'');}).catch(()=>{});return()=>{cancelled=true};},[inApp]);
  // Load the other pages in the background so clicks open faster.
  useEffect(()=>{if(inApp)(routeRole==='doctor'?doctorNav:patientNav).forEach(item=>router.prefetch(item.href));},[inApp,routeRole,router]);
- if(!inApp) return <>{children}</>;
+ if(!inApp) return <><LanguageToggle/>{children}</>;
  const nav=role==='patient'?patientNav:doctorNav;
  const active=(href:string)=>href===pathname||
   (href==='/doctor/consultation/new'&&pathname.startsWith('/doctor/consultation/'))||
@@ -62,7 +63,7 @@ export function AppShell({children}:{children:React.ReactNode}){
   </aside>
   <main className="main">
    <header className="topbar"><div className="crumb">Swasthya Setu <span style={{color:'#bdc7cf',margin:'0 8px'}}>›</span><strong>{heading}</strong></div>
-    <div className="top-actions">{signOutError&&<span role="alert" className="small" style={{color:'#a34f45'}}>{signOutError}</span>}<button className="btn btn-secondary" onClick={signOut} disabled={signingOut}><LogOut size={15}/>{signingOut?'Signing out…':demo?'Exit demo':'Sign out'}</button></div>
+    <div className="top-actions">{signOutError&&<span role="alert" className="small" style={{color:'#a34f45'}}>{signOutError}</span>}<LanguageToggle inline/><button className="btn btn-secondary" onClick={signOut} disabled={signingOut}><LogOut size={15}/>{signingOut?'Signing out…':demo?'Exit demo':'Sign out'}</button></div>
    </header>
    {demo&&<div role="status" style={{display:'flex',gap:12,alignItems:'center',justifyContent:'space-between',flexWrap:'wrap',padding:'8px 14px',background:'#fff8ec',border:'1px solid #f4dcb4',borderRadius:12,margin:'0 0 12px',fontSize:13,color:'#6b4a12'}}><span>Demo workspace with made-up data. Nothing here is saved, and reloading resets it.</span></div>}
    {children}
