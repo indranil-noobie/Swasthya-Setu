@@ -1,5 +1,9 @@
 // Server-only helper: sends one medical report (PDF or image) to Google Gemini and returns a structured gist.
 // Needs GEMINI_API_KEY (and optionally GEMINI_MODEL) in .env.local. Never import this from client components.
+import dns from 'node:dns';
+
+// Many home networks have broken IPv6 routes, which makes Node's fetch fail with "fetch failed". Prefer IPv4.
+try{dns.setDefaultResultOrder('ipv4first');}catch{}
 
 export type Finding={name:string;value:string;referenceRange:string;status:string};
 export type ReportAnalysis={readable:boolean;reportType:string;reportDate:string;summary:string;keyFindings:Finding[];needsAttention:string[];followUp:string[]};
@@ -39,29 +43,36 @@ function buildPrompt(audience:'doctor'|'patient',language:'en'|'bn',title:string
 }
 
 export async function analyzeReport(input:{bytes:Buffer;mimeType:string;title:string;audience:'doctor'|'patient';language:'en'|'bn'}):Promise<ReportAnalysis>{
- const apiKey=process.env.GEMINI_API_KEY;
+ const apiKey=process.env.GEMINI_API_KEY?.trim();
  if(!apiKey)throw new AiError('AI analysis is not set up yet. Add GEMINI_API_KEY to .env.local and restart the server.',503);
  if(input.bytes.length===0||input.bytes.length>10*1024*1024)throw new AiError('The report file is empty or larger than 10 MB.',400);
- const model=process.env.GEMINI_MODEL||'gemini-3.8-flash';
- const controller=new AbortController();
- const timer=setTimeout(()=>controller.abort(),50000);
- let response:Response;
- try{
-  response=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,{
-   method:'POST',
-   signal:controller.signal,
-   headers:{'Content-Type':'application/json','x-goog-api-key':apiKey},
-   body:JSON.stringify({
-    contents:[{parts:[{inline_data:{mime_type:input.mimeType,data:input.bytes.toString('base64')}},{text:buildPrompt(input.audience,input.language,input.title)}]}],
-    generationConfig:{temperature:0.1,responseMimeType:'application/json',responseSchema}
-   })
-  });
- }catch{
-  throw new AiError('Could not reach the AI service in time. Check your internet connection and retry.',502);
- }finally{clearTimeout(timer);}
+ const model=(process.env.GEMINI_MODEL||'gemini-3.8-flash').trim();
+ const url=`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+ const body=JSON.stringify({
+  contents:[{parts:[{inline_data:{mime_type:input.mimeType,data:input.bytes.toString('base64')}},{text:buildPrompt(input.audience,input.language,input.title)}]}],
+  generationConfig:{temperature:0.1,responseMimeType:'application/json',responseSchema}
+ });
+ const deadline=AbortSignal.timeout(55000);
+ let response:Response|undefined;
+ let timedOut=false;
+ for(let attempt=0;attempt<2&&!response;attempt++){
+  try{
+   response=await fetch(url,{method:'POST',signal:deadline,headers:{'Content-Type':'application/json','x-goog-api-key':apiKey},body});
+  }catch(cause:any){
+   timedOut=cause?.name==='TimeoutError'||cause?.name==='AbortError';
+   console.error(`Gemini request failed (attempt ${attempt+1}):`,cause?.cause??cause);
+   if(timedOut)break;
+   await new Promise(resolve=>setTimeout(resolve,800));
+  }
+ }
+ if(!response)throw new AiError(timedOut?'The AI service took too long. Please retry in a minute.':'This computer could not connect to the Google AI service. Check your internet, VPN or firewall and retry. The exact reason is printed in the terminal running npm run dev.',502);
  if(response.status===429)throw new AiError('The AI service is busy or the free limit was reached. Please try again in a minute.',429);
  if(response.status===404)throw new AiError('The AI model name was not found. Set GEMINI_MODEL in .env.local to a model listed in Google AI Studio.',502);
- if(response.status===400||response.status===401||response.status===403)throw new AiError('The AI service rejected the request. Check that GEMINI_API_KEY is valid and that the model accepts documents.',502);
+ if(response.status===400||response.status===401||response.status===403){
+  const detail:any=await response.json().catch(()=>null);
+  console.error('Gemini rejected the request:',response.status,detail?.error?.message);
+  throw new AiError('The AI service rejected the request. Check that GEMINI_API_KEY is valid and that the model accepts documents. Details are in the terminal.',502);
+ }
  if(!response.ok)throw new AiError('The AI service had a problem. Please retry.',502);
  const payload:any=await response.json().catch(()=>null);
  const text=(payload?.candidates?.[0]?.content?.parts??[]).map((part:any)=>part?.text??'').join('');

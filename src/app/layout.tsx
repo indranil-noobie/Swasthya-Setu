@@ -15,7 +15,7 @@ import './theme-navy.css';
 import { AppShell } from '@/components/app-shell';
 
 export const metadata: Metadata = {
-  title: 'CareBridge AI | Better-informed care, everywhere',
+  title: 'Swasthya Setu | Better-informed care, everywhere',
   description: 'One continuous medical history for better-informed care.',
   manifest: '/manifest.webmanifest',
 };
