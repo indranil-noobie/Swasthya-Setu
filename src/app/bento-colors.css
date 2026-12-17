@@ -1,0 +1,3 @@
+/* Colour tweak: the pink tile becomes soft lavender, and the pink-red alert box becomes soft amber. */
+:root{--bn-pink:#C9BDF2}
+.app-layout:not([data-page="/patient/dashboard"]) .main .alert{background:#FFE9B8!important;color:#4a3300!important}
