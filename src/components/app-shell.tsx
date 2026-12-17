@@ -31,11 +31,11 @@ export function AppShell({children}:{children:React.ReactNode}){
   if('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(()=>{});
  },[]);
  useEffect(()=>{setRole(routeRole);},[routeRole]);
- const inApp=pathname!=='/'&&!pathname.startsWith('/auth');
+ const inApp=pathname!=='/'&&!pathname.startsWith('/auth')&&!pathname.startsWith('/demo');
  useEffect(()=>{if(!inApp)return;let cancelled=false;fetch('/api/account/profile',{cache:'no-store'}).then(async response=>{const body=await response.json();if(response.ok&&!cancelled)setAccountName(body.name||'');}).catch(()=>{});return()=>{cancelled=true};},[inApp]);
  // Load the other pages in the background so clicks open faster.
  useEffect(()=>{if(inApp)(routeRole==='doctor'?doctorNav:patientNav).forEach(item=>router.prefetch(item.href));},[inApp,routeRole,router]);
- if(pathname==='/'||pathname.startsWith('/auth')) return <>{children}</>;
+ if(!inApp) return <>{children}</>;
  const nav=role==='patient'?patientNav:doctorNav;
  const active=(href:string)=>href===pathname||
   (href==='/doctor/consultation/new'&&pathname.startsWith('/doctor/consultation/'))||

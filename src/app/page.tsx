@@ -27,6 +27,10 @@ export default function Home(){
      <Link className="m-btn" href="/auth/login?role=patient">Patient log in</Link>
      <Link className="m-link" href="/auth/login?role=doctor">Doctor log in</Link>
     </div>
+    <div className="hero__actions" style={{marginTop:12}}>
+     <Link className="m-link" href="/demo/patient">Try the patient demo</Link>
+     <Link className="m-link" href="/demo/doctor">Try the doctor demo</Link>
+    </div>
     </div>
    </div>
    <figure className="hero__photo">
