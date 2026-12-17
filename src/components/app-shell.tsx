@@ -48,7 +48,7 @@ export function AppShell({children}:{children:React.ReactNode}){
  const mobileNav=role==='patient'
   ?[patientNav[0],patientNav[1],{label:'Add',href:'/patient/upload',icon:Plus},patientNav[2],patientNav[4],patientNav[6]]
   :[doctorNav[0],doctorNav[1],{label:'Add visit',href:'/doctor/consultation/new',icon:Plus},doctorNav[3]];
- return <div className="app-layout">
+ return <div className="app-layout" data-page={pathname}>
   <AppBackground/>
   <aside className="glass-side" data-expanded={sidebarOpen}>
    <LiquidGlassExpandableSidebar
