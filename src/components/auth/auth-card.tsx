@@ -75,7 +75,7 @@ export function AuthCard({mode, onSubmit, onSuccess, alternateHref, banner}: Pro
 
  const slide = reduce ? {} : {initial: {opacity: 0, x: 24}, animate: {opacity: 1, x: 0}, exit: {opacity: 0, x: -24}};
  const title = notice ? 'Check your email' : done ? (register ? 'Your account is ready' : 'Welcome back')
-  : step === 'details' ? (register ? 'Create your account' : 'Sign in to CareBridge')
+  : step === 'details' ? (register ? 'Create your account' : 'Sign in to Swasthya Setu')
   : step === 'password' ? (register ? 'Choose a password' : 'Enter your password')
   : 'Confirm your password';
  const hint = notice ? notice : done ? 'Taking you to your records…'
@@ -86,7 +86,7 @@ export function AuthCard({mode, onSubmit, onSuccess, alternateHref, banner}: Pro
  return (
   <div className="cb-auth-stage">
    <motion.div className="cb-auth" initial={reduce ? false : {opacity: 0, y: 16, scale: .98}} animate={{opacity: 1, y: 0, scale: 1}} transition={{duration: .5, ease: [.22, 1, .36, 1]}}>
-    <div className="cb-auth-brand"><span className="cb-auth-logo"><HeartPulse size={18}/></span>carebridge AI</div>
+    <div className="cb-auth-brand"><span className="cb-auth-logo"><HeartPulse size={18}/></span>Swasthya Setu</div>
 
     {!done && !notice && <div className="cb-auth-progress" role="img" aria-label={`Step ${index + 1} of ${steps.length}`}>
      {steps.map((s, i) => <span key={s} data-state={i < index ? 'done' : i === index ? 'current' : 'todo'}/>)}
@@ -135,7 +135,7 @@ export function AuthCard({mode, onSubmit, onSuccess, alternateHref, banner}: Pro
      </form>
     )}
 
-    {!done && <p className="cb-auth-switch">{register ? 'Already have an account?' : 'New to CareBridge?'} <Link href={alternateHref}>{register ? 'Sign in' : 'Create an account'}</Link></p>}
+    {!done && <p className="cb-auth-switch">{register ? 'Already have an account?' : 'New to Swasthya Setu?'} <Link href={alternateHref}>{register ? 'Sign in' : 'Create an account'}</Link></p>}
    </motion.div>
   </div>
  );

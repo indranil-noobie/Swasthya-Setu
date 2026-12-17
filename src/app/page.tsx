@@ -17,7 +17,7 @@ export default function Home(){
   <section id="hero">
    <div className="hero__dome-wrap" aria-hidden="true"><div className="hero__dome"/></div>
    <div className="hero__head">
-    <h1 className="hero__mark"><span className="u-sr">CareBridge AI</span><span className="hero__visual" aria-hidden="true" style={{'--len':13} as CSSProperties}><span className="hero__half hero__half--l"><span className="hero__word hero__word--soft">care</span></span><span className="hero__half hero__half--r"><span className="hero__word hero__word--bold">br<span className="hero__i">ı<span className="hero__star"/></span>dge</span></span></span></h1>
+    <h1 className="hero__mark"><span className="u-sr">Swasthya Setu</span><span className="hero__visual" aria-hidden="true" style={{'--len':15} as CSSProperties}><span className="hero__half hero__half--l"><span className="hero__word hero__word--soft">swasthya</span></span><span className="hero__half hero__half--r"><span className="hero__word hero__word--bold">setu</span></span></span></h1>
     <p className="hero__tag m-text-3"><span>20</span><span className="hero__tag-line" aria-hidden="true"/><span className="hero__tag-text">Your health story, connected across every visit</span><span className="hero__tag-line" aria-hidden="true"/><span>26</span></p>
    </div>
    <div className="hero__lede">
@@ -37,7 +37,7 @@ export default function Home(){
   <section id="manifesto">
    <div className="manifesto__ground" aria-hidden="true"/>
    <div className="manifesto__inner">
-    <h2 className="m-rule"><span className="m-rule__line" aria-hidden="true"/><span className="m-rule__label">The CareBridge principle</span><span className="m-rule__line" aria-hidden="true"/></h2>
+    <h2 className="m-rule"><span className="m-rule__line" aria-hidden="true"/><span className="m-rule__label">The Swasthya Setu principle</span><span className="m-rule__line" aria-hidden="true"/></h2>
     <p className="manifesto__text">{words.map(({word,bold},i)=>{const Tag=bold?'b':'span';return <Tag className="manifesto__word" key={i}>{word} </Tag>;})}</p>
     <div className="manifesto__foot">
      <p className="manifesto__note">You create a sharing pass, it expires on its own, and you can revoke an unused one at any time.</p>

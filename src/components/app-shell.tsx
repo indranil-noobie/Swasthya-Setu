@@ -49,16 +49,16 @@ export function AppShell({children}:{children:React.ReactNode}){
   <AppBackground/>
   <aside className="glass-side" data-expanded={sidebarOpen}>
    <LiquidGlassExpandableSidebar
-    theme="light" accent="#3877aa" brand="carebridge AI" brandDetail="Continuity of care" brandIcon={<HeartPulse size={18}/>}
+    theme="light" accent="#3877aa" brand="Swasthya Setu" brandDetail="Continuity of care" brandIcon={<HeartPulse size={18}/>}
     expanded={sidebarOpen} onExpandedChange={setSidebarOpen}
     activeId={nav.find(item=>active(item.href))?.href}
     groups={[{label:role==='patient'?'Your health':'Clinical workspace',items:nav.map(item=>({id:item.href,label:item.label,href:item.href,icon:<item.icon/>}))}]}
-    account={{id:role==='patient'?'/patient/profile':undefined,name:accountName||'CareBridge account',detail:role==='patient'?'Patient account':'Doctor account',initials:accountName?accountName.split(/\s+/).map(part=>part[0]).slice(0,2).join('').toUpperCase():'CB',href:role==='patient'?'/patient/profile':'/doctor/dashboard'}}
+    account={{id:role==='patient'?'/patient/profile':undefined,name:accountName||'Swasthya Setu account',detail:role==='patient'?'Patient account':'Doctor account',initials:accountName?accountName.split(/\s+/).map(part=>part[0]).slice(0,2).join('').toUpperCase():'SS',href:role==='patient'?'/patient/profile':'/doctor/dashboard'}}
     onNavigate={(item,event)=>{event.preventDefault();router.push(item.href);}}
    />
   </aside>
   <main className="main">
-   <header className="topbar"><div className="crumb">CareBridge <span style={{color:'#bdc7cf',margin:'0 8px'}}>›</span><strong>{heading}</strong></div>
+   <header className="topbar"><div className="crumb">Swasthya Setu <span style={{color:'#bdc7cf',margin:'0 8px'}}>›</span><strong>{heading}</strong></div>
     <div className="top-actions">{signOutError&&<span role="alert" className="small" style={{color:'#a34f45'}}>{signOutError}</span>}<button className="btn btn-secondary" onClick={signOut} disabled={signingOut}><LogOut size={15}/>{signingOut?'Signing out…':'Sign out'}</button></div>
    </header>{children}
   </main>
