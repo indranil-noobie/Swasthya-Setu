@@ -1,10 +1,11 @@
 import {NextResponse} from 'next/server';
 import {createClient} from '@/lib/supabase/server';
-import {patientMemory} from '@/lib/memory';
+import {recallBriefing} from '@/memory';
 
 const failure=(error:string,status=400)=>NextResponse.json({error},{status});
+const defaultCue='Prepare for this patient visit: symptoms, medicines, recent changes, allergies and open follow-ups.';
 
-export async function GET(_request:Request,{params}:{params:Promise<{id:string}>}){
+export async function GET(request:Request,{params}:{params:Promise<{id:string}>}){
  const {id}=await params;
  const supabase=await createClient();
  const {data:{user}}=await supabase.auth.getUser();
@@ -16,8 +17,9 @@ export async function GET(_request:Request,{params}:{params:Promise<{id:string}>
  if(error||!consents?.length)return failure('The patient has not shared access.',403);
  const {data:patient}=await supabase.from('patients').select('profile_id').eq('id',id).maybeSingle();
  if(!patient?.profile_id)return failure('Patient not found.',404);
+ const requestedCue=new URL(request.url).searchParams.get('cue')?.trim().slice(0,500);
  try{
-  const {answer,message}=await patientMemory(patient.profile_id).ask('Summarise what a doctor should know before this visit: symptoms, medicines, changes and open follow-ups.');
-  return NextResponse.json({summary:answer??message});
+  const summary=await recallBriefing(patient.profile_id,requestedCue||defaultCue);
+  return NextResponse.json({summary:summary.trim()||'Nothing has been saved to this patient\u2019s memory yet.'});
  }catch(cause){console.error('Geniffy read failed',cause);return failure('Could not reach Geniffy. Please retry.',502);}
 }

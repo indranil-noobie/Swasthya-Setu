@@ -1,5 +1,5 @@
 import {NextResponse} from 'next/server';
-import {Geniffy} from 'geniffy';
+import {forgetPatient} from '@/memory';
 import {createClient} from '@/lib/supabase/server';
 
 // Patient-initiated deletion of their whole history.
@@ -24,7 +24,7 @@ export async function DELETE(request:Request){
  }
 
  let memoryRemoved=true;
- try{await new Geniffy().forgetSpace(`patient_${user.id}`);}
+ try{await forgetPatient(user.id);}
  catch(cause){memoryRemoved=false;console.error('Geniffy forget failed',cause);}
 
  return NextResponse.json({ok:true,databaseRemoved:true,filesRemoved,memoryRemoved});
