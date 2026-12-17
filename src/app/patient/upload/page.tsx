@@ -9,11 +9,22 @@ import {Card,PageHeading,PrivacyNote,Status,Toast} from '@/components/ui';
 type Kind='Prescription'|'Report';
 const reportTypes=['Blood sugar','HbA1c','CBC','Lipid profile','LFT','Creatinine','TSH','Urine routine','ECG','Chest X-ray','Other'];
 const frequencies=['Once daily','Twice daily','Three times daily','At night','Only when needed','Other'];
+const OTHER_MEDICINE='__other__';
+const medicineGroups:{group:string;items:string[]}[]=[
+ {group:'Pain and fever',items:['Paracetamol 500 mg','Dolo 650','Ibuprofen 400 mg','Diclofenac 50 mg']},
+ {group:'Infection',items:['Amoxicillin 500 mg','Augmentin 625','Azithromycin 500 mg','Ciprofloxacin 500 mg','Cefixime 200 mg','Metronidazole 400 mg']},
+ {group:'Diabetes',items:['Metformin 500 mg','Glimepiride 1 mg','Insulin']},
+ {group:'Blood pressure and heart',items:['Amlodipine 5 mg','Telmisartan 40 mg','Losartan 50 mg','Atenolol 50 mg','Atorvastatin 10 mg','Aspirin 75 mg','Clopidogrel 75 mg']},
+ {group:'Stomach',items:['Pantoprazole 40 mg','Omeprazole 20 mg','Domperidone 10 mg','ORS']},
+ {group:'Allergy, cold and asthma',items:['Cetirizine 10 mg','Levocetirizine 5 mg','Montelukast 10 mg','Salbutamol inhaler']},
+ {group:'Thyroid and vitamins',items:['Levothyroxine 50 mcg','Vitamin D3','Vitamin B12','Iron and folic acid','Calcium']},
+];
 const today=()=>new Date().toISOString().slice(0,10);
 
 export default function UploadPage(){
  const [kind,setKind]=useState<Kind>('Prescription');
  const [medicine,setMedicine]=useState('');
+ const [customMedicine,setCustomMedicine]=useState('');
  const [reportType,setReportType]=useState(reportTypes[0]);
  const [customReport,setCustomReport]=useState('');
  const [frequency,setFrequency]=useState(frequencies[0]);
@@ -25,6 +36,7 @@ export default function UploadPage(){
  const [saving,setSaving]=useState(false);
  const [recordSaved,setRecordSaved]=useState(false);
  const [finished,setFinished]=useState(false);
+ const [alertCount,setAlertCount]=useState(0);
  const [error,setError]=useState('');
  const [toast,setToast]=useState('');
  const fileRef=useRef<HTMLInputElement>(null);
@@ -39,7 +51,7 @@ export default function UploadPage(){
   if(listening){try{recognizerRef.current?.stop();}catch{}return;}
   const win=window as Window&{webkitSpeechRecognition?:new()=>any;SpeechRecognition?:new()=>any};
   const Recognition=win.SpeechRecognition||win.webkitSpeechRecognition;
-  if(!Recognition){setError('Voice input works in Google Chrome or Microsoft Edge. Open CareBridge in one of them, or type your notes.');return;}
+  if(!Recognition){setError('Voice input works in Google Chrome or Microsoft Edge. Open Swasthya Setu in one of them, or type your notes.');return;}
   if(!window.isSecureContext){setError('The microphone works only on https:// or http://localhost. Open the app at http://localhost:3000 on this computer.');return;}
   const recognizer=new Recognition();
   recognizer.lang=voiceLanguage;recognizer.continuous=true;recognizer.interimResults=true;recognizer.maxAlternatives=1;
@@ -79,21 +91,29 @@ export default function UploadPage(){
  }
 
  function reset(){
-  setMedicine('');setCustomReport('');setHospital('');setDetails('');setAllergy('');setFile(null);setDate(today());
-  setRecordSaved(false);setFinished(false);setError('');
+  setMedicine('');setCustomMedicine('');setCustomReport('');setHospital('');setDetails('');setAllergy('');setFile(null);setDate(today());
+  setRecordSaved(false);setFinished(false);setAlertCount(0);setError('');
   if(fileRef.current)fileRef.current.value='';
  }
 
  async function save(event:React.FormEvent){
   event.preventDefault();setError('');
-  const name=kind==='Prescription'?medicine.trim():(reportType==='Other'?customReport.trim():reportType);
-  if(!name){setError(kind==='Prescription'?'Enter the medicine name.':'Enter the report name.');return;}
+  const medicineName=medicine===OTHER_MEDICINE?customMedicine.trim():medicine.trim();
+  const name=kind==='Prescription'?medicineName:(reportType==='Other'?customReport.trim():reportType);
+  if(!name){setError(kind==='Prescription'?(medicine===OTHER_MEDICINE?'Type the name of the medicine.':'Choose a medicine from the list, or choose Other.'):'Enter the report name.');return;}
   if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||date>today()){setError('Choose a valid date that is not in the future.');return;}
   setSaving(true);
   try{
    if(!recordSaved){
-    const noteText=kind==='Prescription'?[frequency,details.trim()].filter(Boolean).join(' · '):details.trim();
-    await addRecord({id:'',kind:kind==='Prescription'?'Prescription':'Investigation',title:name,hospital:hospital.trim()||'Patient reported',date,diagnosis:name,details:noteText,status:'reported'});
+    if(kind==='Prescription'){
+     // Saved straight to the medicines list, so it appears on the Medicines page with its dose and frequency.
+     const response=await fetch('/api/patient/medicines',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,dose:details.trim()||'As directed',frequency})});
+     const result=await response.json().catch(()=>({}));
+     if(!response.ok)throw new Error(result.error||'Could not save the medicine. Please retry.');
+     setAlertCount(Array.isArray(result.alerts)?result.alerts.length:0);
+    }else{
+     await addRecord({id:'',kind:'Investigation',title:name,hospital:hospital.trim()||'Patient reported',date,diagnosis:name,details:details.trim(),status:'reported'});
+    }
     if(allergy.trim())await addRecord({id:'',kind:'Allergy',title:allergy.trim(),hospital:hospital.trim()||'Patient reported',date,diagnosis:allergy.trim(),details:'',status:'reported'});
     setRecordSaved(true);
    }
@@ -104,7 +124,7 @@ export default function UploadPage(){
     if(!response.ok)throw new Error(`Your record is saved, but the file did not upload: ${result.error||'please press Save again to retry the upload.'}`);
    }
    setFinished(true);
-   setToast(file?'Saved. The file is in Reports and the entry is in your health history.':'Record saved to your health history.');
+   setToast(kind==='Prescription'?'Saved. The medicine is now in your Medicines list.':file?'Saved. The file is in Reports and the entry is in your health history.':'Record saved to your health history.');
   }catch(cause){
    setError(cause instanceof Error?cause.message:'Could not save. Please retry.');
   }finally{setSaving(false);}
@@ -117,7 +137,8 @@ export default function UploadPage(){
    <div className="pill-tabs" role="group" aria-label="Record type">{(['Prescription','Report'] as Kind[]).map(value=><button type="button" key={value} aria-pressed={kind===value} className={`pill-tab ${kind===value?'active':''}`} onClick={()=>{setKind(value);setError('');}} disabled={saving||finished}>{value==='Prescription'?'Prescription':'Report'}</button>)}</div>
    <form onSubmit={save} style={{marginTop:18,display:'grid',gap:14}}>
     {kind==='Prescription'?<>
-     <div className="field"><label htmlFor="medicine">Medicine name *</label><input id="medicine" maxLength={160} placeholder="For example, Dolo 650 or Augmentin" value={medicine} onChange={event=>setMedicine(event.target.value)} required disabled={recordSaved}/></div>
+     <div className="field"><label htmlFor="medicine">Medicine *</label><select id="medicine" value={medicine} onChange={event=>setMedicine(event.target.value)} required disabled={recordSaved}><option value="" disabled>Select a medicine</option>{medicineGroups.map(group=><optgroup key={group.group} label={group.group}>{group.items.map(item=><option key={item} value={item}>{item}</option>)}</optgroup>)}<option value={OTHER_MEDICINE}>Other (type the name)</option></select></div>
+     {medicine===OTHER_MEDICINE&&<div className="field"><label htmlFor="medicine-other">Medicine name *</label><input id="medicine-other" maxLength={160} placeholder="Type the medicine name and strength" value={customMedicine} onChange={event=>setCustomMedicine(event.target.value)} required disabled={recordSaved}/></div>}
      <div className="field"><label htmlFor="frequency">How often</label><select id="frequency" value={frequency} onChange={event=>setFrequency(event.target.value)} disabled={recordSaved}>{frequencies.map(value=><option key={value} value={value}>{value}</option>)}</select></div>
     </>:<>
      <div className="field"><label htmlFor="report-type">Report type *</label><select id="report-type" value={reportType} onChange={event=>setReportType(event.target.value)} disabled={recordSaved}>{reportTypes.map(value=><option key={value} value={value}>{value}</option>)}</select></div>
@@ -131,10 +152,10 @@ export default function UploadPage(){
     <div className="field"><label htmlFor="record-file">Attach the {kind==='Prescription'?'prescription':'report'} (photo or PDF)</label><input ref={fileRef} id="record-file" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" capture="environment" onChange={event=>pickFile(event.target.files?.[0]??null)} disabled={finished}/>{file&&<span className="row-sub">Selected: {file.name}</span>}</div>
     {error&&<p className="login-error" role="alert">{error}</p>}
     {!finished?<button className="btn btn-primary" type="submit" disabled={saving}><FileUp size={15}/> {saving?'Saving…':recordSaved?'Retry upload':'Save record'}</button>
-    :<div style={{display:'grid',gap:9}}><p className="login-notice" role="status"><CheckCircle2 size={14}/> Saved.</p><Link className="btn btn-secondary" href="/patient/reports">View reports</Link><Link className="btn btn-secondary" href="/patient/history">View health history</Link><button type="button" className="btn btn-primary" onClick={reset}>Add another record</button></div>}
+    :<div style={{display:'grid',gap:9}}><p className="login-notice" role="status"><CheckCircle2 size={14}/> Saved.{alertCount>0?` The safety check found ${alertCount} thing${alertCount===1?'':'s'} for your doctor to review.`:''}</p>{kind==='Prescription'&&<Link className="btn btn-secondary" href="/patient/medicines">View my medicines</Link>}<Link className="btn btn-secondary" href="/patient/reports">View reports</Link><Link className="btn btn-secondary" href="/patient/history">View health history</Link><button type="button" className="btn btn-primary" onClick={reset}>Add another record</button></div>}
    </form>
   </Card></div><div>
-   <Card className="section-card"><div className="card-heading"><h2 className="card-title">Your information stays yours</h2><UploadCloud size={17} color="#6290a9"/></div><div className="record-preview"><h4>Saved in one step</h4><p>Pressing Save stores the entry in your health history and uploads the attached file to Reports. Entries are marked patient reported until a clinician verifies them. Files go to a private Supabase bucket.</p></div><div style={{height:13}}/><PrivacyNote>Your changes are sent to your signed-in CareBridge account.</PrivacyNote></Card>
+   <Card className="section-card"><div className="card-heading"><h2 className="card-title">Your information stays yours</h2><UploadCloud size={17} color="#6290a9"/></div><div className="record-preview"><h4>Saved in one step</h4><p>Pressing Save adds the medicine to your Medicines list, or the report to your health history, and uploads any attached file to Reports. Entries are marked patient reported until a clinician verifies them. Files go to a private Supabase bucket.</p></div><div style={{height:13}}/><PrivacyNote>Your changes are sent to your signed-in Swasthya Setu account.</PrivacyNote></Card>
    <Card className="section-card" style={{marginTop:14}}><div className="card-heading"><h2 className="card-title">Status</h2><Status tone={finished?'green':'warn'}>{finished?'Saved':'Not saved yet'}</Status></div><div className="record-preview"><p>{kind==='Prescription'?'The medicine is checked against your allergies and current medicines when a doctor opens your record.':'Standard report types help the system warn when the same test is repeated too soon.'}</p></div></Card>
   </div></div>
   {toast&&<Toast message={toast} onDone={()=>setToast('')}/>}
