@@ -3,7 +3,7 @@ import './auth-card.css';
 import Link from 'next/link';
 import {useEffect, useRef, useState} from 'react';
 import {AnimatePresence, motion, useReducedMotion} from 'motion/react';
-import {ArrowLeft, ArrowRight, Check, CircleAlert, Eye, EyeOff, HeartPulse, Lock, Mail, UserRound} from 'lucide-react';
+import {ArrowLeft, ArrowRight, Check, CircleAlert, Eye, EyeOff, Lock, Mail, UserRound} from 'lucide-react';
 
 export type AuthValues = {name: string; email: string; password: string};
 type Props = {
@@ -86,7 +86,7 @@ export function AuthCard({mode, onSubmit, onSuccess, alternateHref, banner}: Pro
  return (
   <div className="cb-auth-stage">
    <motion.div className="cb-auth" initial={reduce ? false : {opacity: 0, y: 16, scale: .98}} animate={{opacity: 1, y: 0, scale: 1}} transition={{duration: .5, ease: [.22, 1, .36, 1]}}>
-    <div className="cb-auth-brand"><span className="cb-auth-logo"><HeartPulse size={18}/></span>Swasthya Setu</div>
+    <div className="cb-auth-brand"><span className="cb-auth-logo" style={{background: 'transparent', padding: 0, boxShadow: 'none', overflow: 'hidden', borderRadius: '50%'}}><img src="/icon.svg" alt="Swasthya Setu logo" width={34} height={34} style={{display: 'block', width: '100%', height: '100%'}}/></span>Swasthya Setu</div>
 
     {!done && !notice && <div className="cb-auth-progress" role="img" aria-label={`Step ${index + 1} of ${steps.length}`}>
      {steps.map((s, i) => <span key={s} data-state={i < index ? 'done' : i === index ? 'current' : 'todo'}/>)}

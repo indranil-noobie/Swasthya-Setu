@@ -53,7 +53,7 @@ export function AppShell({children}:{children:React.ReactNode}){
   <AppBackground/>
   <aside className="glass-side" data-expanded={sidebarOpen}>
    <LiquidGlassExpandableSidebar
-    theme="light" accent="#3877aa" brand="Swasthya Setu" brandDetail="Continuity of care" brandIcon={<HeartPulse size={18}/>}
+    theme="light" accent="#3877aa" brand="Swasthya Setu" brandDetail="Continuity of care" brandIcon={<img src="/icon.svg" alt="" width={30} height={30} style={{display:'block',width:30,height:30,borderRadius:'50%'}}/>}
     expanded={sidebarOpen} onExpandedChange={setSidebarOpen}
     activeId={nav.find(item=>active(item.href))?.href}
     groups={[{label:role==='patient'?'Your health':'Clinical workspace',items:nav.map(item=>({id:item.href,label:item.label,href:item.href,icon:<item.icon/>}))}]}
