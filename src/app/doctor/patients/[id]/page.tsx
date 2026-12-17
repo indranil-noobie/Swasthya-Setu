@@ -5,6 +5,7 @@ import { useParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { Activity, ArrowUpRight, FileText, Pill, Plus, Stethoscope } from 'lucide-react';
 import { AllergyAlert, Card, CardHeading, PageHeading, Status } from '@/components/ui';
+import { VisitMemory } from '@/components/visit-memory';
 
 type Detail = { patient: { id: string; name: string; dateOfBirth: string | null; bloodGroup: string | null; canWrite: boolean }; visits: any[]; diagnoses: any[]; allergies: any[]; medications: any[]; investigations: any[]; documents: any[] };
 const date = (value: string | null) => value ? new Date(`${value.slice(0, 10)}T12:00:00`).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : 'Date not recorded';
@@ -28,6 +29,7 @@ export default function PatientProfile() {
     <div className="grid" style={{ alignContent: 'start', gap: 14 }}><Card className="section-card"><CardHeading title="Allergy review" action={<Stethoscope size={16} color="#6290a9"/>}/>{confirmedAllergies.length ? confirmedAllergies.map(item => <div key={item.id} style={{ marginTop: 10 }}><AllergyAlert>{item.substance}{item.reaction ? ` · reaction: ${item.reaction}` : ''}. Confirmed record; check verified ingredients when reviewing treatment.</AllergyAlert></div>) : <p className="small muted">No clinician-confirmed allergy is present in the accessible record.</p>}</Card>
      <Card className="section-card"><CardHeading title="Consultation tools"/><div className="list"><Link className="list-row" href={`/doctor/briefing?patientId=${data.patient.id}`}><div className="row-icon"><Activity size={16}/></div><div className="row-main"><div className="row-title">Prepare a consultation briefing</div><div className="row-sub">Source-linked history summary</div></div><ArrowUpRight size={15}/></Link><Link className="list-row" href={`/doctor/consultation/new?patientId=${data.patient.id}`}><div className="row-icon"><Plus size={16}/></div><div className="row-main"><div className="row-title">Add a visit record</div><div className="row-sub">{data.patient.canWrite ? 'Patient has allowed clinical record updates' : 'Read only · patient write permission required'}</div></div><ArrowUpRight size={15}/></Link>{data.documents.filter(item => item.url).map(item => <a className="list-row" href={item.url} target="_blank" rel="noreferrer" key={item.id}><div className="row-icon"><FileText size={16}/></div><div className="row-main"><div className="row-title">{item.title}</div><div className="row-sub">Private document · temporary link</div></div><ArrowUpRight size={15}/></a>)}</div></Card>
     </div></div>
+    <VisitMemory patientId={id} />
   </> : null}
  </div>;
 }

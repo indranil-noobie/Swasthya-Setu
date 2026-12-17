@@ -2,8 +2,6 @@
 import Link from 'next/link';import {usePathname,useRouter} from 'next/navigation';import {useEffect,useState} from 'react';import {Activity,ClipboardList,FileText,HeartPulse,Home,LayoutDashboard,LogOut,Pill,Plus,ShieldCheck,UserRound,Users,QrCode} from 'lucide-react';import {createClient} from '@/lib/supabase/client';
 import {AppBackground} from '@/components/app-background';
 import LiquidGlassExpandableSidebar from '@/components/liquid-glass-sidebar';
-import './sky-theme.css';
-import {LanguageToggle} from '@/components/language-toggle';
 const patientNav=[
  {label:'Home',href:'/patient/dashboard',icon:Home},
  {label:'Medical history',href:'/patient/history',icon:Activity},
@@ -11,6 +9,7 @@ const patientNav=[
  {label:'Reports',href:'/patient/reports',icon:FileText},
  {label:'Share records',href:'/patient/share',icon:QrCode},
  {label:'My profile',href:'/patient/profile',icon:UserRound},
+ {label:'Care memory',href:'/patient/memory',icon:Activity},
 ];
 const doctorNav=[
  {label:'Dashboard',href:'/doctor/dashboard',icon:LayoutDashboard},
@@ -36,22 +35,21 @@ export function AppShell({children}:{children:React.ReactNode}){
  useEffect(()=>{if(!inApp)return;let cancelled=false;fetch('/api/account/profile',{cache:'no-store'}).then(async response=>{const body=await response.json();if(response.ok&&!cancelled)setAccountName(body.name||'');}).catch(()=>{});return()=>{cancelled=true};},[inApp]);
  // Load the other pages in the background so clicks open faster.
  useEffect(()=>{if(inApp)(routeRole==='doctor'?doctorNav:patientNav).forEach(item=>router.prefetch(item.href));},[inApp,routeRole,router]);
- if(pathname==='/'||pathname.startsWith('/auth')) return <>{children}<LanguageToggle/></>;
+ if(pathname==='/'||pathname.startsWith('/auth')) return <>{children}</>;
  const nav=role==='patient'?patientNav:doctorNav;
  const active=(href:string)=>href===pathname||
   (href==='/doctor/consultation/new'&&pathname.startsWith('/doctor/consultation/'))||
   (href==='/doctor/patients'&&pathname.startsWith('/doctor/patients/'));
- async function signOut(){setSigningOut(true);setSignOutError('');const {error}=await createClient().auth.signOut();if(error){setSignOutError('Could not sign out. Check your connection and retry.');setSigningOut(false);return}localStorage.removeItem('carebridge.role');window.location.replace('/');}
+ async function signOut(){setSigningOut(true);setSignOutError('');const {error}=await createClient().auth.signOut();if(error){setSignOutError('Could not sign out. Check your connection and retry.');setSigningOut(false);return}localStorage.removeItem('carebridge.role');window.location.assign('/');}
  const heading=nav.find(item=>active(item.href))?.label||'Dashboard';
  const mobileNav=role==='patient'
-  ?[patientNav[0],patientNav[1],{label:'Add',href:'/patient/upload',icon:Plus},patientNav[2],patientNav[4]]
+  ?[patientNav[0],patientNav[1],{label:'Add',href:'/patient/upload',icon:Plus},patientNav[2],patientNav[4],patientNav[6]]
   :[doctorNav[0],doctorNav[1],{label:'Add visit',href:'/doctor/consultation/new',icon:Plus},doctorNav[3]];
  return <div className="app-layout">
   <AppBackground/>
-  <LanguageToggle/>
   <aside className="glass-side" data-expanded={sidebarOpen}>
    <LiquidGlassExpandableSidebar
-    theme="dark" accent="#87ceeb" brand="carebridge AI" brandDetail="Continuity of care" brandIcon={<HeartPulse size={18}/>}
+    theme="light" accent="#3877aa" brand="carebridge AI" brandDetail="Continuity of care" brandIcon={<HeartPulse size={18}/>}
     expanded={sidebarOpen} onExpandedChange={setSidebarOpen}
     activeId={nav.find(item=>active(item.href))?.href}
     groups={[{label:role==='patient'?'Your health':'Clinical workspace',items:nav.map(item=>({id:item.href,label:item.label,href:item.href,icon:<item.icon/>}))}]}

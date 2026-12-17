@@ -1,4 +1,5 @@
 import {NextResponse} from 'next/server';
+import {remember} from '@/lib/memory';
 import {createClient,getAuthUser} from '@/lib/supabase/server';
 
 type RecordRow={id:string;kind:string;title:string;hospital:string;date:string;diagnosis:string;details:string;status:'confirmed'|'reported'|'extracted';};
@@ -54,5 +55,6 @@ export async function POST(request:Request){
  else if(kind==='Investigation')result=await supabase.from('investigations').insert({patient_id:patient.id,test_name:title,result:{notes:details},performed_at:`${date}T12:00:00.000Z`,source_status}).select('*').single();
  else result=await supabase.from('medications').insert({patient_id:patient.id,name:title,dosage:details||null,status:'active',source_status,started_at:date}).select('*').single();
  if(result.error)return failure('The record was not saved. Check your connection and try again.',500);
+ await remember(user.id,`${kind} recorded on ${date}: ${title}.${hospital?` Hospital: ${hospital}.`:''}${details?` Notes: ${details}`:''}`);
  return NextResponse.json({record:mapRecord(kind,result.data)}, {status:201});
 }
