@@ -4,12 +4,14 @@ import {useEffect,useRef,useState} from 'react';
 import Link from 'next/link';
 import {ArrowLeft,CheckCircle2,FileUp,Mic,Square,UploadCloud} from 'lucide-react';
 import {addRecord} from '@/lib/store';
+import {hospitalGroups} from '@/lib/wb-hospitals';
 import {Card,PageHeading,PrivacyNote,Status,Toast} from '@/components/ui';
 
 type Kind='Prescription'|'Report';
 const reportTypes=['Blood sugar','HbA1c','CBC','Lipid profile','LFT','Creatinine','TSH','Urine routine','ECG','Chest X-ray','Other'];
 const frequencies=['Once daily','Twice daily','Three times daily','At night','Only when needed','Other'];
 const OTHER_MEDICINE='__other__';
+const OTHER_HOSPITAL='__other_hospital__';
 const medicineGroups:{group:string;items:string[]}[]=[
  {group:'Pain and fever',items:['Paracetamol 500 mg','Dolo 650','Ibuprofen 400 mg','Diclofenac 50 mg']},
  {group:'Infection',items:['Amoxicillin 500 mg','Augmentin 625','Azithromycin 500 mg','Ciprofloxacin 500 mg','Cefixime 200 mg','Metronidazole 400 mg']},
@@ -29,6 +31,7 @@ export default function UploadPage(){
  const [customReport,setCustomReport]=useState('');
  const [frequency,setFrequency]=useState(frequencies[0]);
  const [hospital,setHospital]=useState('');
+ const [customHospital,setCustomHospital]=useState('');
  const [date,setDate]=useState(today());
  const [details,setDetails]=useState('');
  const [allergy,setAllergy]=useState('');
@@ -91,7 +94,7 @@ export default function UploadPage(){
  }
 
  function reset(){
-  setMedicine('');setCustomMedicine('');setCustomReport('');setHospital('');setDetails('');setAllergy('');setFile(null);setDate(today());
+  setMedicine('');setCustomMedicine('');setCustomReport('');setHospital('');setCustomHospital('');setDetails('');setAllergy('');setFile(null);setDate(today());
   setRecordSaved(false);setFinished(false);setAlertCount(0);setError('');
   if(fileRef.current)fileRef.current.value='';
  }
@@ -99,22 +102,27 @@ export default function UploadPage(){
  async function save(event:React.FormEvent){
   event.preventDefault();setError('');
   const medicineName=medicine===OTHER_MEDICINE?customMedicine.trim():medicine.trim();
+  const hospitalName=hospital===OTHER_HOSPITAL?customHospital.trim():hospital.trim();
   const name=kind==='Prescription'?medicineName:(reportType==='Other'?customReport.trim():reportType);
   if(!name){setError(kind==='Prescription'?(medicine===OTHER_MEDICINE?'Type the name of the medicine.':'Choose a medicine from the list, or choose Other.'):'Enter the report name.');return;}
+  if(hospital===OTHER_HOSPITAL&&!hospitalName){setError('Type the name of the hospital or clinic, or choose one from the list.');return;}
   if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||date>today()){setError('Choose a valid date that is not in the future.');return;}
   setSaving(true);
   try{
    if(!recordSaved){
     if(kind==='Prescription'){
      // Saved straight to the medicines list, so it appears on the Medicines page with its dose and frequency.
-     const response=await fetch('/api/patient/medicines',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,dose:details.trim()||'As directed',frequency})});
+     const directions=details.trim()||'As directed';
+     const suffix=hospitalName?` · Prescribed at ${hospitalName}`:'';
+     const dose=(directions.slice(0,Math.max(10,120-suffix.length))+suffix).slice(0,120);
+     const response=await fetch('/api/patient/medicines',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,dose,frequency})});
      const result=await response.json().catch(()=>({}));
      if(!response.ok)throw new Error(result.error||'Could not save the medicine. Please retry.');
      setAlertCount(Array.isArray(result.alerts)?result.alerts.length:0);
     }else{
-     await addRecord({id:'',kind:'Investigation',title:name,hospital:hospital.trim()||'Patient reported',date,diagnosis:name,details:details.trim(),status:'reported'});
+     await addRecord({id:'',kind:'Investigation',title:name,hospital:hospitalName||'Patient reported',date,diagnosis:name,details:details.trim(),status:'reported'});
     }
-    if(allergy.trim())await addRecord({id:'',kind:'Allergy',title:allergy.trim(),hospital:hospital.trim()||'Patient reported',date,diagnosis:allergy.trim(),details:'',status:'reported'});
+    if(allergy.trim())await addRecord({id:'',kind:'Allergy',title:allergy.trim(),hospital:hospitalName||'Patient reported',date,diagnosis:allergy.trim(),details:'',status:'reported'});
     setRecordSaved(true);
    }
    if(file){
@@ -144,7 +152,8 @@ export default function UploadPage(){
      <div className="field"><label htmlFor="report-type">Report type *</label><select id="report-type" value={reportType} onChange={event=>setReportType(event.target.value)} disabled={recordSaved}>{reportTypes.map(value=><option key={value} value={value}>{value}</option>)}</select></div>
      {reportType==='Other'&&<div className="field"><label htmlFor="report-name">Report name *</label><input id="report-name" maxLength={160} placeholder="Name of the test or report" value={customReport} onChange={event=>setCustomReport(event.target.value)} required disabled={recordSaved}/></div>}
     </>}
-    <div className="field"><label htmlFor="hospital">Hospital or clinic</label><input id="hospital" maxLength={200} placeholder="Where was this done or prescribed?" value={hospital} onChange={event=>setHospital(event.target.value)} disabled={recordSaved}/></div>
+    <div className="field"><label htmlFor="hospital">Hospital or clinic</label><select id="hospital" value={hospital} onChange={event=>setHospital(event.target.value)} disabled={recordSaved}><option value="">Not sure or not applicable</option>{hospitalGroups.map(group=><optgroup key={group.location} label={group.location}>{group.hospitals.map(item=><option key={item.name} value={item.name}>{item.name} ({item.type})</option>)}</optgroup>)}<option value={OTHER_HOSPITAL}>Other (type the name)</option></select></div>
+    {hospital===OTHER_HOSPITAL&&<div className="field"><label htmlFor="hospital-other">Hospital or clinic name *</label><input id="hospital-other" maxLength={200} placeholder="Type the hospital, clinic or organisation name" value={customHospital} onChange={event=>setCustomHospital(event.target.value)} required disabled={recordSaved}/></div>}
     <div className="field"><label htmlFor="record-date">Date *</label><input id="record-date" type="date" max={today()} value={date} onChange={event=>setDate(event.target.value)} required disabled={recordSaved}/></div>
     <div className="field"><label htmlFor="record-details">{kind==='Prescription'?'Dose and directions':'Result or notes'}</label><textarea id="record-details" maxLength={5000} placeholder={kind==='Prescription'?'For example, 1 tablet after food for 5 days':'Key results or anything the doctor said'} value={details} onChange={event=>setDetails(event.target.value)} disabled={recordSaved}/>{interim&&<span className="row-sub">Hearing: {interim}</span>}</div>
     <div className="upload-tools"><label className="field"><span>Voice input language</span><select value={voiceLanguage} onChange={event=>setVoiceLanguage(event.target.value)} disabled={listening}><option value="bn-IN">Bengali</option><option value="en-IN">English (India)</option></select></label><button type="button" className="btn btn-secondary" onClick={voice} disabled={recordSaved}>{listening?<Square size={15}/>:<Mic size={15}/>}{listening?'Stop':'Speak'}</button></div>
