@@ -1,10 +1,12 @@
 import {NextResponse} from 'next/server';
-import {createClient,getAuthUser} from '@/lib/supabase/server';
+import {createClient} from '@/lib/supabase/server';
+
+import {patientMemory} from '@/lib/memory';
 
 const failure=(message:string,status=400)=>NextResponse.json({error:message},{status});
 export async function GET(){
  const supabase=await createClient();
- const {data:{user}}=await getAuthUser(supabase);
+ const {data:{user}}=await supabase.auth.getUser();
  if(!user)return failure('Sign in to view medicines.',401);
  const {data:patient,error:patientError}=await supabase.from('patients').select('id').eq('profile_id',user.id).maybeSingle();
  if(patientError)return failure('Could not load your patient profile.',500);
@@ -16,7 +18,7 @@ export async function GET(){
 
 export async function POST(request:Request){
  const supabase=await createClient();
- const {data:{user}}=await getAuthUser(supabase);
+ const {data:{user}}=await supabase.auth.getUser();
  if(!user)return failure('Sign in before adding a medicine.',401);
  const {data:patient,error:patientError}=await supabase.from('patients').select('id').eq('profile_id',user.id).maybeSingle();
  if(patientError||!patient)return failure('Patient profile is not available for this account.',403);
@@ -28,12 +30,14 @@ export async function POST(request:Request){
  if(name.length<2||!dosage||!frequency)return failure('Medicine name, dose, and frequency are required.');
  const {data,error}=await supabase.from('medications').insert({patient_id:patient.id,name,dosage,frequency,duration:duration||null,status:'active',source_status:'patient_reported'}).select('*').single();
  if(error)return failure('Medicine was not saved. Please retry.',500);
+ // Best effort: the medicine stays saved even if Geniffy is unreachable.
+ await patientMemory(user.id).memories.add(`I started ${name}, ${dosage}, ${frequency}.`).catch(e=>console.error('Geniffy save failed',e));
  return NextResponse.json({medicine:{id:data.id,name:data.name,dose:data.dosage,frequency:data.frequency,prescribedBy:'Patient reported',date:new Date().toISOString().slice(0,10),status:data.status}}, {status:201});
 }
 
 export async function PATCH(request:Request){
  const supabase=await createClient();
- const {data:{user}}=await getAuthUser(supabase);
+ const {data:{user}}=await supabase.auth.getUser();
  if(!user)return failure('Sign in before updating medicines.',401);
  let body:any;try{body=await request.json();}catch{return failure('Invalid medicine update.');}
  if(typeof body.id!=='string'||body.status!=='stopped')return failure('Choose an active medicine to stop.');

@@ -1,3 +1,4 @@
+import {remember} from '@/lib/memory';
 import {NextResponse} from 'next/server';
 import {createClient,getAuthUser} from '@/lib/supabase/server';
 
@@ -24,6 +25,7 @@ export async function POST(request:Request){
  if(uploadError)return fail('Document upload failed. Check your connection and retry.',502);
  const {data:document,error:documentError}=await supabase.from('medical_documents').insert({patient_id:patient.id,uploaded_by:user.id,bucket_name:bucket,object_path:path,media_type:file.type,display_name:title,document_date:date,source_status:'patient_reported'}).select('id,display_name,document_date,media_type').single();
  if(documentError){await supabase.storage.from(bucket).remove([path]);return fail('The file uploaded but its record could not be saved. Please retry.',500);}
+ await remember(user.id,`I uploaded a medical report titled ${title}${date?` dated ${date}`:''}.`);
  return NextResponse.json({document:{id:document.id,title:document.display_name,date:document.document_date,mimeType:document.media_type}},{status:201});
 }
 
