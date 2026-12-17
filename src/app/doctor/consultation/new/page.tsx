@@ -5,6 +5,8 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { AlertTriangle, FilePlus2, Save } from 'lucide-react';
 import { Card, CardHeading, PageHeading, Status } from '@/components/ui';
+import { ConsultationVoice, PrescriptionPreview } from '@/components/consultation-voice';
+import type { Dictation, DictatedMedicine } from '@/lib/dictation';
 
 type Patient = { id: string; name: string; canWrite: boolean };
 type Context = { allergies: { substance: string; reaction: string | null; ingredients: string[]; source_status: string }[]; medications: { name: string; dosage: string | null; frequency: string | null; status: string; source_status: string }[]; diagnoses: { name: string; diagnosed_at: string | null; source_status: string }[]; visits: { reason: string | null; institution: string; occurred_at: string; source_status: string }[] };
@@ -29,6 +31,8 @@ export default function ConsultationPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [savedVisit, setSavedVisit] = useState('');
+  const [generated, setGenerated] = useState(false);
+  const [extraMedicines, setExtraMedicines] = useState<DictatedMedicine[]>([]);
 
   useEffect(() => { void loadPatients(); }, []);
   async function loadPatients() {
@@ -55,6 +59,23 @@ export default function ConsultationPage() {
   const patient = patients.find(item => item.id === patientId);
   const allergyConflict = (context?.allergies ?? []).filter(item => item.source_status === 'clinician_confirmed').some(allergy => (allergy.ingredients ?? []).some(known => ingredients.split(',').map(value => value.trim().toLowerCase()).includes(known.trim().toLowerCase())));
 
+  // Fill the form from the dictation. The first medicine goes into the form; any others are written into the follow-up note so they are saved too.
+  function applyDictation(parsed: Dictation) {
+    if (parsed.reason) setReason(parsed.reason);
+    if (parsed.diagnosis) setDiagnosis(parsed.diagnosis);
+    const first = parsed.medicines[0];
+    if (first) { setMedicine(first.name); setDosage(first.dose); setFrequency(first.frequency); setDuration(first.duration); }
+    const others = parsed.medicines.slice(1);
+    setExtraMedicines(others);
+    if (parsed.investigation) setInvestigation(parsed.investigation);
+    const extraText = others.length ? `Other medicines advised: ${others.map(item => [item.name, item.dose, item.frequency, item.duration && `for ${item.duration}`].filter(Boolean).join(' ')).join('; ')}.` : '';
+    const combined = [parsed.followUp, extraText].filter(Boolean).join(' ');
+    if (combined) setFollowUp(combined.slice(0, 1000));
+    setAllergyReviewed(false);
+    setGenerated(true);
+  }
+  const previewMedicines: DictatedMedicine[] = [...(medicine.trim() ? [{ name: medicine, dose: dosage, frequency, duration }] : []), ...extraMedicines];
+
   async function save(event: React.FormEvent) {
     event.preventDefault(); setError('');
     if (!patientId) { setError('Select a patient who has authorized access.'); return; }
@@ -71,13 +92,14 @@ export default function ConsultationPage() {
   return <div className="page">
     <PageHeading eyebrow="Authorized clinical record" title="Create consultation" subtitle="Save a visit and its clinical details to the selected patient’s health record." action={patientId ? <Link className="btn btn-secondary" href={`/doctor/patients/${patientId}`}>View patient record</Link> : undefined} />
     {error && <div className="alert" role="alert"><span>{error}</span>{!patients.length && <button className="btn btn-secondary" onClick={() => void loadPatients()}>Retry</button>}</div>}
+    <ConsultationVoice patientId={patientId} onGenerate={applyDictation} />
     <div className="grid grid-2">
       <Card className="section-card"><CardHeading title="Consultation details" action={<Status tone={patient?.canWrite ? 'green' : 'warn'}>{patient?.canWrite ? 'Write access granted' : 'Write access required'}</Status>} />
         <form onSubmit={save} style={{ display: 'grid', gap: 13 }}>
           <div className="field"><label htmlFor="consult-patient">Authorized patient *</label><select id="consult-patient" required value={patientId} onChange={event => { setPatientId(event.target.value); setAllergyReviewed(false); }} disabled={loadingPatients}><option value="">{loadingPatients ? 'Loading patients…' : 'Select a patient'}</option>{patients.map(item => <option key={item.id} value={item.id}>{item.name}{item.canWrite ? ' · can add records' : ' · read only'}</option>)}</select><span className="row-sub">The patient must allow clinical write access in a sharing pass.</span></div>
           <div className="field"><label htmlFor="consult-reason">Reason for consultation *</label><textarea id="consult-reason" required minLength={3} maxLength={1000} value={reason} onChange={event => setReason(event.target.value)} placeholder="Reason for today’s visit" /></div>
           <div className="field"><label htmlFor="consult-diagnosis">Diagnosis</label><input id="consult-diagnosis" maxLength={300} value={diagnosis} onChange={event => setDiagnosis(event.target.value)} placeholder="Clinical diagnosis, if established" /></div>
-          <div className="form-grid"><div className="field"><label htmlFor="consult-medicine">Medicine</label><input id="consult-medicine" maxLength={160} value={medicine} onChange={event => setMedicine(event.target.value)} placeholder="Prescribed medicine" /></div><div className="field"><label htmlFor="consult-dosage">Dose</label><input id="consult-dosage" maxLength={120} value={dosage} onChange={event => setDosage(event.target.value)} placeholder="e.g. 5 mg" /></div></div>
+          <div className="form-grid"><div className="field"><label htmlFor="consult-medicine">Medicine</label><input id="consult-medicine" maxLength={160} value={medicine} onChange={event => setMedicine(event.target.value)} placeholder="Prescribed medicine" /></div><div className="field"><label htmlFor="consult-dosage">Dose</label><input id="consult-dosage" maxLength={120} value={dosage} onChange={event => setDosage(event.target.value)} placeholder="e.g. 5 mg" required={Boolean(medicine.trim())} /></div></div>
           {medicine.trim() && <><div className="form-grid"><div className="field"><label htmlFor="consult-frequency">Frequency *</label><input id="consult-frequency" required maxLength={120} value={frequency} onChange={event => setFrequency(event.target.value)} placeholder="e.g. once daily" /></div><div className="field"><label htmlFor="consult-duration">Duration</label><input id="consult-duration" maxLength={80} value={duration} onChange={event => setDuration(event.target.value)} placeholder="e.g. 7 days" /></div></div><div className="field"><label htmlFor="consult-ingredients">Verified active ingredients</label><input id="consult-ingredients" value={ingredients} onChange={event => { setIngredients(event.target.value); setAllergyReviewed(false); }} placeholder="Comma-separated; leave blank if unverified"/><span className="row-sub">Allergy checks use only active ingredients you have verified.</span></div></>}
           <div className="field"><label htmlFor="consult-investigation">Investigation</label><input id="consult-investigation" maxLength={200} value={investigation} onChange={event => setInvestigation(event.target.value)} placeholder="Test requested, if any" /></div>
           <div className="field"><label htmlFor="consult-followup">Follow-up instructions</label><textarea id="consult-followup" maxLength={1000} value={followUp} onChange={event => setFollowUp(event.target.value)} placeholder="Follow-up plan, if applicable" /></div>
@@ -96,6 +118,7 @@ export default function ConsultationPage() {
         {allergyConflict && <div className="alert" role="alert" style={{ marginTop: 12 }}><AlertTriangle size={17}/><span>One or more verified ingredients match a clinician-confirmed allergy. Review before saving.</span></div>}
       </Card>
     </div>
+    {generated && <PrescriptionPreview patientName={patient?.name ?? ''} reason={reason} diagnosis={diagnosis} medicines={previewMedicines} investigation={investigation} followUp={followUp} />}
     {savedVisit && <div className="modal-backdrop" role="presentation"><Card className="section-card" role="dialog" aria-modal={true} aria-labelledby="visit-saved-title" style={{ width: 'min(440px, 100%)', margin: 'auto', textAlign: 'center' }}><CardHeading title="Visit saved"/><p className="small muted">The consultation and clinical details were added to the patient’s record.</p><div className="dialog-actions" style={{ justifyContent: 'center' }}><button className="btn btn-secondary" onClick={() => router.push(`/doctor/patients/${patientId}`)}>View patient record</button><button className="btn btn-primary" onClick={() => router.push(`/doctor/consultation/${savedVisit}`)}>View visit</button></div></Card></div>}
   </div>;
 }
