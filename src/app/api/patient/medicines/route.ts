@@ -2,6 +2,7 @@ import {NextResponse} from 'next/server';
 import {createClient} from '@/lib/supabase/server';
 
 import {remember} from '@/lib/memory';
+import {resolveIngredients} from '@/lib/drugs';
 
 const failure=(message:string,status=400)=>NextResponse.json({error:message},{status});
 export async function GET(){
@@ -13,7 +14,7 @@ export async function GET(){
  if(!patient)return NextResponse.json({medicines:[]});
  const {data,error}=await supabase.from('medications').select('*').eq('patient_id',patient.id).order('created_at',{ascending:false});
  if(error)return failure('Could not load medicines. Please retry.',500);
- return NextResponse.json({medicines:(data??[]).map(m=>({id:m.id,name:m.name,dose:m.dosage||m.strength||'Dose not recorded',frequency:m.frequency||'Directions not recorded',duration:m.duration??'',prescribedBy:'Your care record',date:m.started_at||m.created_at.slice(0,10),status:m.status,ingredients:m.ingredients??[],stopReason:m.stop_reason??null,stopCategory:m.stop_category??null}))});
+ return NextResponse.json({medicines:(data??[]).map(m=>({id:m.id,name:m.name,dose:m.dosage||m.strength||'Dose not recorded',frequency:m.frequency||'Directions not recorded',duration:m.duration??'',prescribedBy:'Your care record',date:m.started_at||m.created_at.slice(0,10),status:m.status,ingredients:m.ingredients??[],stopReason:m.stop_reason??null,stopCategory:m.stop_category??null,stoppedAt:m.stopped_at??null}))});
 }
 
 export async function POST(request:Request){
@@ -28,11 +29,15 @@ export async function POST(request:Request){
  const frequency=typeof body.frequency==='string'?body.frequency.trim().slice(0,120):'';
  const duration=typeof body.duration==='string'?body.duration.trim().slice(0,80):'';
  if(name.length<2||!dosage||!frequency)return failure('Medicine name, dose, and frequency are required.');
- const {data,error}=await supabase.from('medications').insert({patient_id:patient.id,name,dosage,frequency,duration:duration||null,status:'active',source_status:'patient_reported'}).select('*').single();
+ // Safety check runs before saving so the new medicine does not match itself. It never blocks saving.
+ let alerts:any[]=[];
+ try{const check=await supabase.rpc('check_prescription',{target_patient:patient.id,drug_names:[name]});if(!check.error&&Array.isArray(check.data))alerts=check.data;}catch{}
+ const ingredients=await resolveIngredients(supabase,name);
+ const {data,error}=await supabase.from('medications').insert({patient_id:patient.id,name,ingredients,dosage,frequency,duration:duration||null,status:'active',source_status:'patient_reported'}).select('*').single();
  if(error)return failure('Medicine was not saved. Please retry.',500);
  // Best effort: the medicine stays saved even if Geniffy is unreachable.
  await remember(user.id,`On ${new Date().toISOString().slice(0,10)} I started ${name}, ${dosage}, ${frequency}.`);
- return NextResponse.json({medicine:{id:data.id,name:data.name,dose:data.dosage,frequency:data.frequency,prescribedBy:'Patient reported',date:new Date().toISOString().slice(0,10),status:data.status}}, {status:201});
+ return NextResponse.json({medicine:{id:data.id,name:data.name,dose:data.dosage,frequency:data.frequency,prescribedBy:'Patient reported',date:new Date().toISOString().slice(0,10),status:data.status},alerts}, {status:201});
 }
 
 // Stop a medicine (optionally with a reason) or change its dose/frequency.
