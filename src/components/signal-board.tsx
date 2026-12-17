@@ -16,59 +16,20 @@ import "./signal-board.css";
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
-const CANVAS = "#eceeea";
-const CARD = "#f6f6f2";
-const INK = "#171715";
-const SOFT = "#63615b";
-const MUTED = "#8f8d86";
-const ACID = "#c3dd1f";
+const CARD = "rgba(255,255,255,.92)";
+const INK = "#0c4a6e";
 
 const GRAIN =
   "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='90' height='90' filter='url(%23n)'/%3E%3C/svg%3E\")";
 
-/* Soft lights instead of hard gradients. Every card has its own mood but stays
-   in the same muted range, so the board holds together.
-
-   The lights have four steps each instead of two. That keeps them from running
-   out evenly: they hold colour in the middle and thin out quickly towards the
-   edge. That is exactly what separates a painted gradient from a calculated
-   one. The sizes are given in pixels: that keeps the light equally soft in
-   every card, no matter how wide it is. */
-const MESH_COOL =
-  "radial-gradient(730px 560px at -7% -8%, rgba(126,165,191,.98) 0%, rgba(126,165,191,.59) 36%, rgba(126,165,191,.13) 64%, rgba(126,165,191,0) 79%)," +
-  "radial-gradient(680px 540px at 96% 7%, rgba(244,151,78,.95) 0%, rgba(244,151,78,.52) 37%, rgba(244,151,78,.09) 65%, rgba(244,151,78,0) 79%)," +
-  "radial-gradient(760px 600px at 104% 112%, rgba(229,116,91,.89) 0%, rgba(229,116,91,.41) 42%, rgba(229,116,91,0) 77%)," +
-  "#9d9990";
-
-const MESH_SAND =
-  "radial-gradient(690px 540px at 3% -4%, rgba(231,200,155,.92) 0%, rgba(231,200,155,.45) 41%, rgba(231,200,155,0) 76%)," +
-  "radial-gradient(680px 540px at 106% 100%, rgba(220,214,52,.88) 0%, rgba(220,214,52,.36) 40%, rgba(220,214,52,0) 75%)," +
-  "radial-gradient(640px 530px at -6% 106%, rgba(121,150,105,.78) 0%, rgba(121,150,105,.24) 43%, rgba(121,150,105,0) 76%)," +
-  "#aea084";
-
-const MESH_CLAY =
-  "radial-gradient(720px 550px at 102% -5%, rgba(231,143,93,.91) 0%, rgba(231,143,93,.45) 41%, rgba(231,143,93,.08) 66%, rgba(231,143,93,0) 77%)," +
-  "radial-gradient(720px 570px at -5% 106%, rgba(95,127,147,.94) 0%, rgba(95,127,147,.43) 42%, rgba(95,127,147,.07) 67%, rgba(95,127,147,0) 78%)," +
-  "#999992";
-
-const MESH_GOLD =
-  "radial-gradient(820px 610px at 3% 106%, rgba(239,157,66,.85) 0%, rgba(239,157,66,.38) 40%, rgba(239,157,66,.07) 66%, rgba(239,157,66,0) 78%)," +
-  "radial-gradient(800px 600px at 104% 3%, rgba(170,199,106,.78) 0%, rgba(170,199,106,.29) 42%, rgba(170,199,106,.05) 66%, rgba(170,199,106,0) 78%)," +
-  "radial-gradient(640px 500px at 55% 35%, rgba(219,196,125,.19), transparent 72%)," +
-  "#aea07f";
-
-/* The transmitter glows from the middle. Two small lights in the corners take
-   its symmetry away, otherwise the circle looks like a sticker. */
-const MESH_ROSE =
-  "radial-gradient(290px 235px at 50% 51%, rgba(255,173,188,.95) 0%, rgba(247,119,145,.74) 28%, rgba(236,93,127,.39) 52%, rgba(225,80,117,.08) 73%, rgba(225,80,117,0) 84%)," +
-  "radial-gradient(280px 210px at 7% -3%, rgba(255,221,222,.26), rgba(255,221,222,0) 72%)," +
-  "radial-gradient(260px 210px at 105% 105%, rgba(173,43,86,.13), rgba(173,43,86,0) 72%)," +
-  "#db7189";
-
-const MESH_MIST =
-  "radial-gradient(700px 560px at 8% -6%, rgba(150,175,196,.92) 0%, rgba(150,175,196,.4) 42%, rgba(150,175,196,0) 78%)," +
-  "radial-gradient(660px 540px at 102% 104%, rgba(178,160,196,.86) 0%, rgba(178,160,196,.32) 44%, rgba(178,160,196,0) 78%)," +
-  "#8f9299";
+// Card colours, matched to the sky-blue wave background.
+const mesh = (light: string, base: string) =>
+  `radial-gradient(640px 500px at 100% 0%, ${light} 0%, transparent 70%), ${base}`;
+const OCEAN = mesh("#0ea5e9", "#075985");
+const TEAL = mesh("#14b8a6", "#115e59");
+const NAVY = mesh("#2563eb", "#172554");
+const DEEP = mesh("#0891b2", "#164e63");
+const SLATE = mesh("#475569", "#1e293b");
 
 const VIDEO_CELL = "https://cdn.21st.dev/assets/mirror/c1/c145eadf6bbfebfff25a470c09fd88a0e8500915d7d2d7bf47c1c21eabe2a64a.mp4";
 const VIDEO_MIND = "https://cdn.21st.dev/assets/mirror/f3/f31521246c51aa8dfdc7a890dcf7000c0c0d3410b5b08d1a733815f82a407fde.mp4";
@@ -254,12 +215,12 @@ export function SignalBoard({ name, patientId, bloodGroup, records, medicines }:
             ))}
           </section>
 
-          <Card className="smb-5" background={MESH_COOL} dark delay={0.1} reduce={reduce}>
+          <Card className="smb-5" background={OCEAN} dark delay={0.1} reduce={reduce}>
             <Head kicker="Latest visit" title={latest?.title ?? "No visits yet"} href="/patient/history" label="View medical history" />
             <p className="smb-note">{latest ? `${latest.hospital} · ${formatDate(latest.date)}` : "Your visits will appear here."}</p>
           </Card>
 
-          <Card className="smb-4" background={MESH_SAND} video={VIDEO_CELL} dark delay={0.16} reduce={reduce}>
+          <Card className="smb-4" background={TEAL} video={VIDEO_CELL} dark delay={0.16} reduce={reduce}>
             <Head kicker="Allergies" title={allergies.length ? "Tell your care team" : "None added"} />
             <div className="smb-figure"><DotNumber value={pad(allergies.length)} size="lg" color="#fff" shown reduce={reduce} delay={0.35} /></div>
             <p className="smb-note">{allergies.length ? allergies.map((a) => `${a.title} (${a.status === "confirmed" ? "clinician confirmed" : "patient reported"})`).join(", ") : "No allergies have been added to your records."}</p>
@@ -271,19 +232,19 @@ export function SignalBoard({ name, patientId, bloodGroup, records, medicines }:
               <p className="smb-note">{reports.length} on file</p>
               <Link className="smb-pill" href="/patient/upload"><Plus size={14} /> Add</Link>
             </Card>
-            <Card background={MESH_ROSE} dark delay={0.28} reduce={reduce}>
+            <Card background={SLATE} dark delay={0.28} reduce={reduce}>
               <Head kicker="Sharing" title="Share with a doctor" />
               <p className="smb-note">Create a temporary pass.</p>
               <Link className="smb-pill" href="/patient/share"><QrCode size={14} /> Share</Link>
             </Card>
           </div>
 
-          <Card className="smb-5" background={MESH_CLAY} video={VIDEO_MIND} dark delay={0.32} reduce={reduce}>
+          <Card className="smb-5" background={NAVY} video={VIDEO_MIND} dark delay={0.32} reduce={reduce}>
             <Head kicker="Medicines" title="Current list" href="/patient/medicines" label="View medicines" />
             {medicineRows(active.slice(0, 3), "No active medicines recorded.")}
           </Card>
 
-          <Card className="smb-7" background={MESH_GOLD} dark delay={0.38} reduce={reduce}>
+          <Card className="smb-7" background={DEEP} dark delay={0.38} reduce={reduce}>
             <Head kicker="Last six months" title="Records by month" />
             <div className="smb-bars">
               {months.map((m, i) => (
@@ -298,7 +259,7 @@ export function SignalBoard({ name, patientId, bloodGroup, records, medicines }:
         </>}
 
         {view === "Medicines" && <>
-          <Card className="smb-7" background={MESH_CLAY} dark reduce={reduce}>
+          <Card className="smb-7" background={NAVY} dark reduce={reduce}>
             <Head kicker="Taking now" title="Active medicines" href="/patient/medicines" label="Manage medicines" />
             {medicineRows(active, "No active medicines recorded.")}
           </Card>

@@ -1,9 +1,9 @@
 import {NextResponse} from 'next/server';
-import {createClient} from '@/lib/supabase/server';
+import {createClient,getAuthUser} from '@/lib/supabase/server';
 
 const fail=(message:string,status=400)=>NextResponse.json({error:message},{status});
 export async function GET(_request:Request,{params}:{params:Promise<{id:string}>}){
- const {id}=await params;const supabase=await createClient();const {data:{user}}=await supabase.auth.getUser();if(!user)return fail('Sign in with a doctor account.',401);
+ const {id}=await params;const supabase=await createClient();const {data:{user}}=await getAuthUser(supabase);if(!user)return fail('Sign in with a doctor account.',401);
  const {data:profile,error:profileError}=await supabase.from('profiles').select('role').eq('id',user.id).maybeSingle();if(profileError||profile?.role!=='doctor')return fail('Only doctors can view consultation records.',403);
  const {data:visit,error}=await supabase.from('visits').select('id,patient_id,institution,reason,occurred_at,source_status,follow_up').eq('id',id).maybeSingle();
  if(error)return fail('Could not load this visit.',500);if(!visit)return fail('Visit not found or not authorized.',404);

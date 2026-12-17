@@ -1,0 +1,42 @@
+/* CareBridge navy theme: deep navy sidebar on a white + sky-blue canvas.
+   Loaded after globals.css and buttons.css so it overrides the peach sidebar. */
+:root{--ink:#0f2942;--muted:#5a7084;--blue:#005b99;--blue-dark:#0f4a7a;--pale:#e8f4fb;--canvas:#eef7fc;--line:#d9e8f2;--sky:#87ceeb;--navy:#0f2942}
+body{background:var(--canvas)}
+
+/* ---------- desktop sidebar ---------- */
+.glass-side .gn-scope[data-gn-theme]{
+ --gn-card:#0f2942;--gn-tint:#0f2942;--gn-ink:#ffffff;--gn-muted:rgba(255,255,255,.76);
+ --gn-line:rgba(135,206,235,.24);--gn-ring:#87ceeb;--gn-edge-light:#87ceeb;--gn-shadow:#041626;
+ --gn-selection:rgba(135,206,235,.2);color-scheme:dark}
+.glass-side .gn-material{
+ background:linear-gradient(180deg,#153a5e 0%,#0f2942 55%,#0b2036 100%);
+ -webkit-backdrop-filter:none;backdrop-filter:none;
+ box-shadow:inset 0 0 0 1px rgba(135,206,235,.18),0 18px 40px -18px rgba(8,28,48,.6)}
+.glass-side .gn-sidebar :is(button,a):hover{background:rgba(135,206,235,.14)}
+.glass-side .gn-sidebar-mark{background:#87ceeb;color:#0f2942;box-shadow:none}
+.glass-side .gn-sidebar-avatar{background:rgba(135,206,235,.22);color:#fff}
+.glass-side .gn-sidebar-search{background:rgba(255,255,255,.08);border-color:rgba(135,206,235,.28)}
+.glass-side .gn-sidebar-search input{color:#fff}
+.glass-side .gn-sidebar a[aria-current=page] .gn-sidebar-icon,.glass-side .gn-sidebar a[aria-current=page] .gn-sidebar-label strong{color:#87ceeb}
+
+/* ---------- top bar and cards on the sky-blue canvas ---------- */
+.topbar{background:rgba(255,255,255,.88);border-bottom-color:#d9e8f2}
+.card{border-color:#d9e8f2;box-shadow:0 8px 30px rgba(15,41,66,.06)}
+.patient-welcome{background:linear-gradient(112deg,#e3f2fb,#f7fbfe 75%);border-color:#d3e7f3}
+.metric-icon,.row-icon{background:#e8f4fb;color:#005b99}
+.tag-blue{background:#e5f3fc;color:#005b99}
+.text-link{color:#005b99}
+.pill-tab.active{color:#0f4a7a}
+
+/* ---------- primary buttons follow the navy/blue palette ---------- */
+.btn-primary,.cbb-primary,.cbb-metal{background:linear-gradient(180deg,#2b87c4 0%,#005b99 55%,#0f4a7a 100%);border-color:#0b3d66;box-shadow:0 0 0 1px rgba(255,255,255,.16) inset,0 1px 0 rgba(255,255,255,.4) inset,0 -2px 0 rgba(5,30,55,.22) inset,0 3px 8px rgba(0,91,153,.3)}
+.btn-primary:hover:not(:disabled),.cbb-primary:hover:not(:disabled),.cbb-metal:hover:not(:disabled){background:linear-gradient(180deg,#3796d3 0%,#0a68a8 55%,#145787 100%)}
+.btn-secondary,.cbb-secondary{color:#0f4a7a;border-color:#cfe2ef}
+.btn-soft,.cbb-soft{background:linear-gradient(180deg,#f1f9fe,#e0f0fa);color:#005b99;border-color:#cde5f4}
+
+/* ---------- mobile bottom bar (was peach) ---------- */
+.mobile-nav{background:rgba(15,41,66,.97);border-top-color:rgba(135,206,235,.25);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.mobile-nav a{color:rgba(255,255,255,.72)}
+.mobile-nav a.active{color:#87ceeb}
+.mobile-nav .add-nav{background:#87ceeb;color:#0f2942;box-shadow:0 6px 14px rgba(0,0,0,.35)}
+.mobile-nav .add-nav .add-label{color:#0f2942}

@@ -1,10 +1,10 @@
 import {NextResponse} from 'next/server';
-import {createClient} from '@/lib/supabase/server';
+import {createClient,getAuthUser} from '@/lib/supabase/server';
 
 const fail=(message:string,status=400)=>NextResponse.json({error:message},{status});
 export async function POST(request:Request){
  const supabase=await createClient();
- const {data:{user}}=await supabase.auth.getUser();
+ const {data:{user}}=await getAuthUser(supabase);
  if(!user)return fail('Sign in with an authorized doctor account.',401);
  const {data:profile,error:roleError}=await supabase.from('profiles').select('role').eq('id',user.id).maybeSingle();
  if(roleError||profile?.role!=='doctor')return fail('Only an authorized doctor can prepare a clinical briefing.',403);

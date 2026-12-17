@@ -1,0 +1,11 @@
+/* Colours for the signed-in pages, matched to the sky-blue background. */
+.app-layout .mobile-nav a{color:#4f7389}
+.app-layout .mobile-nav a.active{color:#0369a1}
+.app-layout .mobile-nav a.add-nav{background:#0369a1;color:#fff}
+
+/* Glass buttons on the signed-in pages. */
+.app-layout :is(.btn,.cbb:not(.cbb-link),.smb-pill){border:1px solid rgba(255,255,255,.85)!important;border-radius:999px!important;background:linear-gradient(-75deg,rgba(255,255,255,.35),rgba(255,255,255,.75),rgba(255,255,255,.35))!important;color:#0c4a6e!important;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:inset 0 2px 2px rgba(12,74,110,.08),inset 0 -2px 3px rgba(255,255,255,.7),0 6px 14px -6px rgba(7,89,133,.55)!important;transition:transform .2s}
+.app-layout.app-layout :is(.btn-primary,.cbb-primary,.cbb-metal,.smb-pill){background:linear-gradient(-75deg,rgba(3,105,161,.95),rgba(14,165,233,.8),rgba(3,105,161,.95))!important;color:#fff!important}
+.app-layout :is(.cbb-danger){color:#a12b2b!important}
+.app-layout :is(.btn,.cbb:not(.cbb-link),.smb-pill):hover:not(:disabled){transform:scale(.97)}
+.app-layout :is(.btn,.cbb,.smb-pill):disabled{opacity:.6}

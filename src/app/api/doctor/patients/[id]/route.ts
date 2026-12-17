@@ -1,9 +1,9 @@
 import {NextResponse} from 'next/server';
-import {createClient} from '@/lib/supabase/server';
+import {createClient,getAuthUser} from '@/lib/supabase/server';
 
 const fail=(message:string,status=400)=>NextResponse.json({error:message},{status});
 export async function GET(_request:Request,{params}:{params:Promise<{id:string}>}){
- const {id}=await params;const supabase=await createClient();const {data:{user}}=await supabase.auth.getUser();if(!user)return fail('Sign in with an authorized doctor account.',401);
+ const {id}=await params;const supabase=await createClient();const {data:{user}}=await getAuthUser(supabase);if(!user)return fail('Sign in with an authorized doctor account.',401);
  const {data:profile,error:roleError}=await supabase.from('profiles').select('role').eq('id',user.id).maybeSingle();if(roleError||profile?.role!=='doctor')return fail('Only doctors can access patient records.',403);
  const {data:patient,error}=await supabase.from('patients').select('id,date_of_birth,blood_group,profile_id,profiles!patients_profile_id_fkey(full_name)').eq('id',id).maybeSingle();
  if(error)return fail('Could not load patient record.',500);if(!patient)return fail('Patient not found or has not authorized access.',404);

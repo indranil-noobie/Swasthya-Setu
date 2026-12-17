@@ -1,9 +1,9 @@
 import {NextResponse} from 'next/server';
-import {createClient} from '@/lib/supabase/server';
+import {createClient,getAuthUser} from '@/lib/supabase/server';
 
 const fail=(message:string,status=400)=>NextResponse.json({error:message},{status});
 export async function POST(request:Request){
- const supabase=await createClient();const {data:{user}}=await supabase.auth.getUser();if(!user)return fail('Sign in with an authorized doctor account.',401);
+ const supabase=await createClient();const {data:{user}}=await getAuthUser(supabase);if(!user)return fail('Sign in with an authorized doctor account.',401);
  const {data:profile,error:profileError}=await supabase.from('profiles').select('role').eq('id',user.id).maybeSingle();if(profileError||profile?.role!=='doctor')return fail('Only doctors can create visit records.',403);
  let body:any;try{body=await request.json();}catch{return fail('Enter valid visit details.');}
  const patientId=typeof body.patientId==='string'?body.patientId:'';

@@ -1,11 +1,11 @@
 import {NextResponse} from 'next/server';
-import {createClient} from '@/lib/supabase/server';
+import {createClient,getAuthUser} from '@/lib/supabase/server';
 
 const fail=(message:string,status=400)=>NextResponse.json({error:message},{status});
 const allowedTypes=new Set(['application/pdf','image/jpeg','image/png','image/webp']);
 export async function POST(request:Request){
  const supabase=await createClient();
- const {data:{user}}=await supabase.auth.getUser();
+ const {data:{user}}=await getAuthUser(supabase);
  if(!user)return fail('Sign in before uploading a document.',401);
  const {data:patient,error:patientError}=await supabase.from('patients').select('id').eq('profile_id',user.id).maybeSingle();
  if(patientError||!patient)return fail('Patient profile is not available for this account.',403);
@@ -29,7 +29,7 @@ export async function POST(request:Request){
 
 export async function GET(){
  const supabase=await createClient();
- const {data:{user}}=await supabase.auth.getUser();
+ const {data:{user}}=await getAuthUser(supabase);
  if(!user)return fail('Sign in to view documents.',401);
  const {data:patient,error:patientError}=await supabase.from('patients').select('id').eq('profile_id',user.id).maybeSingle();
  if(patientError)return fail('Could not load your patient profile.',500);

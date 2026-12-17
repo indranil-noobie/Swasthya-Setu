@@ -1,7 +1,19 @@
 import {createServerClient} from '@supabase/ssr';
 import {NextResponse,type NextRequest} from 'next/server';
 
+// The user's role is remembered in a short-lived cookie so that every page view and
+// prefetch does not need its own database lookup. It is tied to the user id, expires
+// after 5 minutes, and only decides which dashboard to show. Data access is still
+// enforced by Supabase row-level security.
+const ROLE_COOKIE='cb_role';
+const ROLE_TTL_SECONDS=300;
+
 export async function proxy(request:NextRequest){
+ const pathname=request.nextUrl.pathname;
+ const isProtected=pathname.startsWith('/patient')||pathname.startsWith('/doctor');
+ // Public pages (home, login, register) need no session work at all.
+ if(!isProtected)return NextResponse.next({request});
+
  let response=NextResponse.next({request});
  const url=process.env.NEXT_PUBLIC_SUPABASE_URL;
  const key=process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
@@ -19,21 +31,34 @@ export async function proxy(request:NextRequest){
  });
  // getClaims checks the token locally when the project uses asymmetric signing keys.
  const {data:claimsData}=await supabase.auth.getClaims();
- const user=claimsData?.claims?{id:claimsData.claims.sub}:null;
- const pathname=request.nextUrl.pathname;
- const isProtected=pathname.startsWith('/patient')||pathname.startsWith('/doctor');
- if(isProtected&&!user){
+ const userId=claimsData?.claims?.sub as string|undefined;
+ if(!userId){
   const loginUrl=new URL('/auth/login',request.url);
   loginUrl.searchParams.set('next',pathname+request.nextUrl.search);
   loginUrl.searchParams.set('role',pathname.startsWith('/doctor')?'doctor':'patient');
-  return NextResponse.redirect(loginUrl);
+  const redirect=NextResponse.redirect(loginUrl);
+  redirect.cookies.delete(ROLE_COOKIE);
+  return redirect;
  }
- if(isProtected&&user){
-  const {data:profile}=await supabase.from('profiles').select('role').eq('id',user.id).maybeSingle();
-  const expected=pathname.startsWith('/doctor')?'doctor':'patient';
-  if(!profile){await supabase.auth.signOut();return NextResponse.redirect(new URL('/auth/login?setup=profile',request.url));}
-  if(profile.role!==expected)return NextResponse.redirect(new URL(profile.role==='doctor'?'/doctor/dashboard':'/patient/dashboard',request.url));
+
+ const expected=pathname.startsWith('/doctor')?'doctor':'patient';
+ let role:string|undefined;
+ const cached=request.cookies.get(ROLE_COOKIE)?.value;
+ if(cached){const [uid,cachedRole]=cached.split(':');if(uid===userId&&cachedRole)role=cachedRole;}
+
+ if(!role){
+  const {data:profile}=await supabase.from('profiles').select('role').eq('id',userId).maybeSingle();
+  if(!profile){
+   await supabase.auth.signOut();
+   const redirect=NextResponse.redirect(new URL('/auth/login?setup=profile',request.url));
+   redirect.cookies.delete(ROLE_COOKIE);
+   return redirect;
+  }
+  role=profile.role as string;
+  response.cookies.set(ROLE_COOKIE,`${userId}:${role}`,{httpOnly:true,sameSite:'lax',secure:process.env.NODE_ENV==='production',path:'/',maxAge:ROLE_TTL_SECONDS});
  }
+
+ if(role!==expected)return NextResponse.redirect(new URL(role==='doctor'?'/doctor/dashboard':'/patient/dashboard',request.url));
  return response;
 }
 

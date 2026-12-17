@@ -11,6 +11,7 @@ import '@fontsource/onest/600.css';
 import './welcome.css';
 import './hero.css';
 import './buttons.css';
+import './theme-navy.css';
 import { AppShell } from '@/components/app-shell';
 
 export const metadata: Metadata = {

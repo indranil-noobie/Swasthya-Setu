@@ -1,5 +1,5 @@
 import {NextResponse} from 'next/server';
-import {createClient} from '@/lib/supabase/server';
+import {createClient,getAuthUser} from '@/lib/supabase/server';
 
 type RecordRow={id:string;kind:string;title:string;hospital:string;date:string;diagnosis:string;details:string;status:'confirmed'|'reported'|'extracted';};
 const failure=(message:string,status=400)=>NextResponse.json({error:message},{status});
@@ -14,7 +14,7 @@ function mapRecord(kind:string,row:any):RecordRow{
 
 export async function GET(){
  const supabase=await createClient();
- const {data:{user},error:authError}=await supabase.auth.getUser();
+ const {data:{user},error:authError}=await getAuthUser(supabase);
  if(authError||!user)return failure('Sign in to view medical records.',401);
  const {data:patient,error:patientError}=await supabase.from('patients').select('id').eq('profile_id',user.id).maybeSingle();
  if(patientError)return failure('Could not load your patient profile.',500);
@@ -35,7 +35,7 @@ export async function GET(){
 
 export async function POST(request:Request){
  const supabase=await createClient();
- const {data:{user},error:authError}=await supabase.auth.getUser();
+ const {data:{user},error:authError}=await getAuthUser(supabase);
  if(authError||!user)return failure('Sign in before adding a medical record.',401);
  const {data:patient,error:patientError}=await supabase.from('patients').select('id').eq('profile_id',user.id).maybeSingle();
  if(patientError||!patient)return failure('Patient profile is not available for this account.',403);
