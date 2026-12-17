@@ -1,10 +1,10 @@
 import {NextResponse} from 'next/server';
-import {createClient} from '@/lib/supabase/server';
+import {createClient,getAuthUser} from '@/lib/supabase/server';
 
 const failure=(message:string,status=400)=>NextResponse.json({error:message},{status});
 export async function GET(){
  const supabase=await createClient();
- const {data:{user}}=await supabase.auth.getUser();
+ const {data:{user}}=await getAuthUser(supabase);
  if(!user)return failure('Sign in to view medicines.',401);
  const {data:patient,error:patientError}=await supabase.from('patients').select('id').eq('profile_id',user.id).maybeSingle();
  if(patientError)return failure('Could not load your patient profile.',500);
@@ -16,7 +16,7 @@ export async function GET(){
 
 export async function POST(request:Request){
  const supabase=await createClient();
- const {data:{user}}=await supabase.auth.getUser();
+ const {data:{user}}=await getAuthUser(supabase);
  if(!user)return failure('Sign in before adding a medicine.',401);
  const {data:patient,error:patientError}=await supabase.from('patients').select('id').eq('profile_id',user.id).maybeSingle();
  if(patientError||!patient)return failure('Patient profile is not available for this account.',403);
@@ -33,7 +33,7 @@ export async function POST(request:Request){
 
 export async function PATCH(request:Request){
  const supabase=await createClient();
- const {data:{user}}=await supabase.auth.getUser();
+ const {data:{user}}=await getAuthUser(supabase);
  if(!user)return failure('Sign in before updating medicines.',401);
  let body:any;try{body=await request.json();}catch{return failure('Invalid medicine update.');}
  if(typeof body.id!=='string'||body.status!=='stopped')return failure('Choose an active medicine to stop.');

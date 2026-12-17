@@ -1,10 +1,10 @@
 ﻿import {NextResponse} from 'next/server';
-import {createClient} from '@/lib/supabase/server';
+import {createClient,getAuthUser} from '@/lib/supabase/server';
 
 const fail=(message:string,status=400)=>NextResponse.json({error:message},{status});
 export async function GET(){
  const supabase=await createClient();
- const {data:{user}}=await supabase.auth.getUser();
+ const {data:{user}}=await getAuthUser(supabase);
  if(!user)return fail('Sign in to view your profile.',401);
  const [{data:profile,error:profileError},{data:patient,error:patientError}]=await Promise.all([
   supabase.from('profiles').select('full_name,role,preferences').eq('id',user.id).maybeSingle(),
@@ -17,7 +17,7 @@ export async function GET(){
 
 export async function PATCH(request:Request){
  const supabase=await createClient();
- const {data:{user}}=await supabase.auth.getUser();
+ const {data:{user}}=await getAuthUser(supabase);
  if(!user)return fail('Sign in before updating your profile.',401);
  let body:any;try{body=await request.json();}catch{return fail('Enter valid profile details.');}
  const name=typeof body.name==='string'?body.name.trim():'';

@@ -1,0 +1,46 @@
+.cb-auth-stage{min-height:100dvh;display:grid;place-items:center;padding:24px;font-family:Figtree,Arial,sans-serif;color:#171715}
+.cb-auth{width:min(440px,100%);padding:32px;border-radius:32px;background:rgba(255,255,255,.58);border:1px solid rgba(255,255,255,.85);
+ -webkit-backdrop-filter:blur(24px) saturate(1.5);backdrop-filter:blur(24px) saturate(1.5);
+ box-shadow:0 1px 0 rgba(255,255,255,.9) inset,0 30px 70px -24px rgba(35,86,128,.38)}
+.cb-auth-brand{display:flex;align-items:center;gap:10px;font:600 15px 'Hanken Grotesk',Arial,sans-serif;letter-spacing:-.01em}
+.cb-auth-logo{display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:#3877aa;color:#fff}
+.cb-auth-progress{display:flex;gap:6px;margin:26px 0 18px}
+.cb-auth-progress span{height:4px;flex:1;border-radius:4px;background:rgba(23,23,21,.12);transition:background .3s}
+.cb-auth-progress span[data-state=done]{background:#3877aa}
+.cb-auth-progress span[data-state=current]{background:linear-gradient(90deg,#3877aa 50%,rgba(23,23,21,.12) 50%)}
+.cb-auth-title{margin:0;font:600 28px/1.15 'Hanken Grotesk',Arial,sans-serif;letter-spacing:-.035em}
+.cb-auth-brand+.cb-auth-title{margin-top:26px}
+.cb-auth-hint{margin:8px 0 22px;font-size:14px;line-height:1.5;color:#4d5a64;overflow-wrap:anywhere}
+.cb-auth-banner{margin:-8px 0 18px;padding:10px 12px;border-radius:12px;background:rgba(56,119,170,.12);color:#244f73;font-size:13px;line-height:1.45}
+.cb-auth-mail{background:#3877aa}
+.cb-auth-fields{display:grid;gap:14px}
+.cb-field{display:grid;gap:6px}
+.cb-field>span{font-size:13px;font-weight:600;color:#33403a}
+.cb-field>div{display:flex;align-items:center;gap:10px;padding:0 14px;height:50px;border-radius:16px;background:rgba(255,255,255,.8);border:1px solid rgba(23,23,21,.1);color:#63707a;transition:border-color .15s,box-shadow .15s}
+.cb-field>div:focus-within{border-color:#3877aa;box-shadow:0 0 0 4px rgba(56,119,170,.18);color:#3877aa}
+.cb-field input{flex:1;min-width:0;border:0;outline:0;background:transparent;font:500 15px Figtree,Arial,sans-serif;color:#171715}
+.cb-field input::placeholder{color:#9aa3a9}
+.cb-eye{display:grid;place-items:center;width:32px;height:32px;margin-right:-8px;border:0;border-radius:10px;background:transparent;color:inherit;cursor:pointer}
+.cb-eye:hover{background:rgba(23,23,21,.06)}
+.cb-auth-error{display:flex;gap:8px;align-items:flex-start;margin:14px 0 0;padding:10px 12px;border-radius:12px;background:rgba(163,79,69,.1);color:#8a3a30;font-size:13px;line-height:1.45}
+.cb-auth-error svg{flex:0 0 auto;margin-top:1px}
+.cb-auth-actions{display:flex;gap:10px;margin-top:20px}
+.cb-primary,.cb-back{border:0;cursor:pointer;font:600 15px Figtree,Arial,sans-serif}
+.cb-primary{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;height:50px;border-radius:16px;background:#3877aa;color:#fff;transition:background .15s,transform .1s}
+.cb-primary:hover:not(:disabled){background:#2d6590}
+.cb-primary:active:not(:disabled){transform:scale(.985)}
+.cb-primary:disabled{opacity:.75;cursor:wait}
+.cb-back{display:grid;place-items:center;width:50px;height:50px;border-radius:16px;background:rgba(255,255,255,.8);border:1px solid rgba(23,23,21,.1);color:#33403a}
+.cb-back:hover{background:#fff}
+.cb-primary:focus-visible,.cb-back:focus-visible,.cb-eye:focus-visible,.cb-auth-switch a:focus-visible{outline:3px solid #171715;outline-offset:2px}
+.cb-spin{width:16px;height:16px;border-radius:50%;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;animation:cb-spin .7s linear infinite}
+.cb-auth-switch{margin:22px 0 0;text-align:center;font-size:14px;color:#4d5a64}
+.cb-auth-switch a{color:#2d6590;font-weight:600;text-decoration:none}
+.cb-auth-switch a:hover{text-decoration:underline}
+.cb-auth-success{position:relative;display:grid;place-items:center;height:120px}
+.cb-auth-check{display:grid;place-items:center;width:68px;height:68px;border-radius:50%;background:#2f8f6b;color:#fff}
+.cb-auth-ring{position:absolute;width:68px;height:68px;border-radius:50%;border:2px solid #2f8f6b;animation:cb-ring 1.1s ease-out .15s both}
+@keyframes cb-spin{to{transform:rotate(360deg)}}
+@keyframes cb-ring{from{transform:scale(1);opacity:.7}to{transform:scale(2.3);opacity:0}}
+@media(max-width:480px){.cb-auth{padding:24px;border-radius:26px}.cb-auth-title{font-size:25px}}
+@media(prefers-reduced-motion:reduce){.cb-spin{animation-duration:1.6s}.cb-auth-ring{animation:none;opacity:0}}

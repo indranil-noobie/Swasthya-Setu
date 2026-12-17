@@ -1,44 +1,50 @@
 import Link from 'next/link';
-import {Activity,ArrowRight,FolderHeart,HeartPulse,Share2,ShieldCheck} from 'lucide-react';
-import {ContainerAnimated,ContainerStagger,GalleryGrid,GalleryGridCell} from '@/components/ui/cta-section-with-gallery';
+import type {CSSProperties} from 'react';
+import {HomeScroll} from '@/components/home-scroll';
 
-const moments=[
- {src:'https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=900&q=85',alt:'Doctor reviewing a patient health record',label:'Care that connects'},
- {src:'https://images.unsplash.com/photo-1559757175-0eb30cd8c063?auto=format&fit=crop&w=900&q=85',alt:'Healthcare professional in a clinical setting',label:'Across every visit'},
- {src:'https://images.unsplash.com/photo-1584982751601-97dcc096659c?auto=format&fit=crop&w=900&q=85',alt:'Clinician holding a tablet while reviewing care',label:'Your history, with you'},
- {src:'https://images.unsplash.com/photo-1579684385127-1ef15d508118?auto=format&fit=crop&w=900&q=85',alt:'Doctor and patient discussing a care plan',label:'Better-informed care'},
-];
+// Replace with your own image by putting it in /public and using e.g. '/hero.jpg'.
+const heroImage='https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=900&q=85';
+
+const Chips=({side}:{side:'l'|'r'})=><ul className={`hero__group hero__group--${side}`}>{[0,1,2].map(i=><li className="hero__swatch" key={i}><span className="hero__chip"/></li>)}</ul>;
+
+// *word* marks the highlighted words in the second section.
+const principle='Your health story should not *start over* at every hospital. *Your records are yours.* Keep your history, reports and medicines in *one place,* choose which doctor can see them, and walk into every visit with the *full picture.*';
+
+const words=principle.split('*').flatMap((part,i)=>part.split(' ').filter(Boolean).map(word=>({word,bold:i%2===1})));
 
 export default function Home(){
- return <main className="welcome-page">
-  <header className="welcome-header">
-   <Link href="/" className="welcome-brand"><span className="welcome-brand-mark"><HeartPulse size={20}/></span><span>carebridge<span className="welcome-brand-ai">AI</span><small>Continuity of care</small></span></Link>
-   <Link className="welcome-top-link" href="/auth/login">Log in <ArrowRight size={15}/></Link>
-  </header>
-  <section className="welcome-hero">
-   <ContainerStagger className="welcome-copy">
-    <ContainerAnimated className="welcome-kicker"><span className="welcome-kicker-dot"/> CONNECTED HEALTH RECORDS</ContainerAnimated>
-    <ContainerAnimated><h1>Your health story,<br/><span>connected across</span><br/>every visit.</h1></ContainerAnimated>
-    <ContainerAnimated><p className="welcome-description">CareBridge AI brings medical history, reports, medicines, and visit details together in one place. Patients can keep track of their records and choose what to share; doctors can review a clearer picture to support informed care.</p></ContainerAnimated>
-    <ContainerAnimated className="welcome-highlights">
-     <span><FolderHeart size={16}/>One organized health history</span>
-     <span><Share2 size={16}/>Patient-controlled record sharing</span>
-     <span><Activity size={16}/>Useful context across care visits</span>
-    </ContainerAnimated>
-    <ContainerAnimated className="welcome-promise"><ShieldCheck size={17}/><span>Your health information is yours to manage and share.</span></ContainerAnimated>
-    <ContainerAnimated className="welcome-role-heading">Log in to your CareBridge workspace</ContainerAnimated>
-    <ContainerAnimated className="welcome-actions">
-     <Link className="welcome-role-card patient" href="/auth/login?role=patient"><span><strong>Log in as a patient</strong><small>View and manage your health records</small></span><ArrowRight size={18}/></Link>
-     <Link className="welcome-role-card doctor" href="/auth/login?role=doctor"><span><strong>Log in as a doctor</strong><small>Open your clinical workspace</small></span><ArrowRight size={18}/></Link>
-    </ContainerAnimated>
-    <ContainerAnimated className="welcome-demo-note">Choose your role to continue to the shared log-in page.</ContainerAnimated>
-   </ContainerStagger>
-   <ContainerAnimated className="welcome-gallery-wrap">
-    <div className="welcome-gallery-heading"><span>CONNECTED CARE</span><span>SSKM <i/> NRS</span></div>
-    <GalleryGrid className="welcome-gallery">{moments.map((item,index)=><GalleryGridCell index={index} key={item.src}><img src={item.src} alt={item.alt} loading={index===0?'eager':'lazy'}/><span className="gallery-caption">{item.label}</span></GalleryGridCell>)}</GalleryGrid>
-    <div className="welcome-gallery-foot"><span className="welcome-gallery-pulse"><HeartPulse size={15}/></span><span><strong>One history, across hospitals</strong><small>Better continuity starts with the full picture.</small></span></div>
-   </ContainerAnimated>
+ return <main>
+  <section id="hero">
+   <div className="hero__dome-wrap" aria-hidden="true"><div className="hero__dome"/></div>
+   <div className="hero__head">
+    <h1 className="hero__mark"><span className="u-sr">CareBridge AI</span><span className="hero__visual" aria-hidden="true" style={{'--len':13} as CSSProperties}><span className="hero__half hero__half--l"><span className="hero__word hero__word--soft">care</span></span><span className="hero__half hero__half--r"><span className="hero__word hero__word--bold">br<span className="hero__i">ı<span className="hero__star"/></span>dge</span></span></span></h1>
+    <p className="hero__tag m-text-3"><span>20</span><span className="hero__tag-line" aria-hidden="true"/><span className="hero__tag-text">Your health story, connected across every visit</span><span className="hero__tag-line" aria-hidden="true"/><span>26</span></p>
+   </div>
+   <div className="hero__lede">
+    <div className="hero__lede-inner">
+    <p className="m-text-6">Your medical history, reports, medicines and visits in one place. You choose what to share, and your doctor sees a clearer picture.</p>
+    <div className="hero__actions">
+     <Link className="m-btn" href="/auth/login?role=patient">Patient log in</Link>
+     <Link className="m-link" href="/auth/login?role=doctor">Doctor log in</Link>
+    </div>
+    </div>
+   </div>
+   <figure className="hero__photo">
+    <div className="hero__photo-frame"><img src={heroImage} alt="Healthcare professional with patient records" fetchPriority="high"/></div>
+   </figure>
+   <div className="hero__swatches" aria-hidden="true"><Chips side="l"/><span className="hero__slot"/><Chips side="r"/></div>
   </section>
-  <footer className="welcome-footer"><span>CareBridge AI</span><span>One connected health history. More informed care at every visit.</span><Link href="/auth/login">Log in <ArrowRight size={13}/></Link></footer>
+  <section id="manifesto">
+   <div className="manifesto__ground" aria-hidden="true"/>
+   <div className="manifesto__inner">
+    <h2 className="m-rule"><span className="m-rule__line" aria-hidden="true"/><span className="m-rule__label">The CareBridge principle</span><span className="m-rule__line" aria-hidden="true"/></h2>
+    <p className="manifesto__text">{words.map(({word,bold},i)=>{const Tag=bold?'b':'span';return <Tag className="manifesto__word" key={i}>{word} </Tag>;})}</p>
+    <div className="manifesto__foot">
+     <p className="manifesto__note">You create a sharing pass, it expires on its own, and you can revoke an unused one at any time.</p>
+     <Link className="m-link" href="/auth/register">Create a patient account</Link>
+    </div>
+   </div>
+  </section>
+  <HomeScroll/>
  </main>;
 }

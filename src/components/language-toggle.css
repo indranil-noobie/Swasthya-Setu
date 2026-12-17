@@ -1,0 +1,4 @@
+.language-toggle{position:fixed;right:16px;bottom:16px;z-index:60;padding:9px 16px;border:1px solid #fff;border-radius:999px;background:rgba(255,255,255,.82);color:#0c4a6e;font:600 13px 'DM Sans',sans-serif;box-shadow:0 6px 18px -6px #07598599;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);cursor:pointer}
+@media(max-width:700px){.language-toggle{right:12px;bottom:calc(92px + env(safe-area-inset-bottom))}}
+html[lang=bn] body *:not(.hero__mark,.hero__mark *){letter-spacing:normal!important}
+html[lang=bn] :is(.btn,.cbb){white-space:nowrap}
