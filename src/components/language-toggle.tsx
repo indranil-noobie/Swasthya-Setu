@@ -2,9 +2,10 @@
 import {useEffect,useState} from 'react';
 import {bn} from '@/lib/bn';
 import {bnExtra,bnPatterns} from '@/lib/bn-extra';
+import {bnMore} from '@/lib/bn-more';
 import './language-toggle.css';
 
-const dictionary:Record<string,string>={...bn,...bnExtra};
+const dictionary:Record<string,string>={...bn,...bnExtra,...bnMore};
 const digits=(value:string)=>value.replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[Number(d)]);
 const months:Record<string,string>={Jan:'জানু',Feb:'ফেব',Mar:'মার্চ',Apr:'এপ্রিল',May:'মে',Jun:'জুন',Jul:'জুলাই',Aug:'আগস্ট',Sep:'সেপ্ট',Sept:'সেপ্ট',Oct:'অক্টো',Nov:'নভে',Dec:'ডিসে'};
 
@@ -28,10 +29,18 @@ function translate(text:string){
 
 const attributes=['placeholder','aria-label','title','label'];
 type Change={en:string;bn:string};
+const STORAGE_KEY='carebridge.language';
 
 export function LanguageToggle({inline=false}:{inline?:boolean}){
  const [bengali,setBengali]=useState(false);
- useEffect(()=>{try{setBengali(localStorage.getItem('carebridge.language')==='bn');}catch{}},[]);
+ // Read the saved choice, and follow changes made elsewhere (for example the language setting on the profile page).
+ useEffect(()=>{
+  const sync=()=>{try{setBengali(localStorage.getItem(STORAGE_KEY)==='bn');}catch{}};
+  sync();
+  window.addEventListener('swasthya-language',sync);
+  window.addEventListener('storage',sync);
+  return()=>{window.removeEventListener('swasthya-language',sync);window.removeEventListener('storage',sync);};
+ },[]);
  useEffect(()=>{
   if(!bengali)return;
   const texts=new Map<Node,Change>(),attrs=new Map<Element,Record<string,Change>>();
@@ -74,6 +83,6 @@ export function LanguageToggle({inline=false}:{inline?:boolean}){
    attrs.forEach((changes,element)=>Object.entries(changes).forEach(([name,change])=>{if(element.getAttribute(name)===change.bn)element.setAttribute(name,change.en);}));
   };
  },[bengali]);
- const toggle=()=>{const next=!bengali;setBengali(next);try{localStorage.setItem('carebridge.language',next?'bn':'en');}catch{}};
+ const toggle=()=>{const next=!bengali;setBengali(next);try{localStorage.setItem(STORAGE_KEY,next?'bn':'en');window.dispatchEvent(new Event('swasthya-language'));}catch{}};
  return <button type="button" className={`language-toggle${inline?' language-toggle--inline':''}`} data-no-translate onClick={toggle} lang={bengali?'en':'bn'} aria-label={bengali?'Switch to English':'বাংলায় দেখুন'}>{bengali?'English':'বাংলা'}</button>;
 }
