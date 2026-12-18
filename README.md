@@ -85,10 +85,12 @@ The browser talks only to Next.js API routes. The routes check the user's role a
 ├── supabase/migrations/  # database schema, row-level security, safety rules
 └── src/
     ├── memory/           # the only code that talks to Geniffy
-    ├── app/              # pages and API routes (src/app/api)
+    ├── app/              # UI pages, plus the server code in app/api/ (API routes)
     ├── components/       # UI components
     └── lib/              # Supabase clients, ingredient lookup, dictation and PDF helpers
 ```
+
+There is no separate `src/server/` folder. In Next.js the server code (API routes, role and consent checks, database and memory calls) has to live in `src/app/api/`, so that folder plays the part of `server/`. Each route there is one API endpoint.
 
 ## Run it locally
 
