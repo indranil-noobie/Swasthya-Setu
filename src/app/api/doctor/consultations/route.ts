@@ -1,5 +1,6 @@
 import {NextResponse} from 'next/server';
 import {createClient,getAuthUser} from '@/lib/supabase/server';
+import {remember} from '@/memory';
 
 const fail=(message:string,status=400)=>NextResponse.json({error:message},{status});
 export async function POST(request:Request){
@@ -25,5 +26,19 @@ export async function POST(request:Request){
  }
  const saved=Array.isArray(data)?data[0]:data;
  if(!saved?.visit_id)return fail('Visit was not saved. Please retry.',500);
+
+ // Remember the visit in the patient's own Geniffy space, so the next doctor's briefing includes it. Best effort: the visit is already saved.
+ try{
+  const {data:patient}=await supabase.from('patients').select('profile_id').eq('id',patientId).maybeSingle();
+  if(patient?.profile_id){
+   const parts=[`A doctor saw me on ${new Date().toISOString().slice(0,10)} for: ${reason}.`];
+   if(diagnosis)parts.push(`Diagnosis: ${diagnosis}.`);
+   if(medicine)parts.push(`Prescribed ${medicine}${dosage?` ${dosage}`:''}${frequency?`, ${frequency}`:''}${duration?`, for ${duration}`:''}.`);
+   if(investigation)parts.push(`Test advised: ${investigation}.`);
+   if(followUp)parts.push(`Follow-up: ${followUp}`);
+   await remember(patient.profile_id,parts.join(' '));
+  }
+ }catch(cause){console.error('Geniffy save after consultation failed',cause);}
+
  return NextResponse.json({visitId:saved.visit_id,allergyConflict:Boolean(saved.allergy_conflict)},{status:201});
 }
