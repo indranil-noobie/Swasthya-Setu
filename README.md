@@ -2,7 +2,11 @@
   <img src="https://www.buildathon.studio1hq.com/brand-kit/readme-banner.jpg" alt="Buildathon 2026 by Studio1" width="100%" />
 </p>
 
-<h1 align="center">CareBridge AI</h1>
+<p align="center">
+  <img src="public/icon.svg" alt="Swasthya Setu logo" width="110" />
+</p>
+
+<h1 align="center">Swasthya Setu</h1>
 
 <p align="center">A patient-owned medical memory that travels between hospitals, so every doctor starts a visit with the full history.</p>
 
@@ -37,10 +41,11 @@ Patients from the districts carry paper files between Kolkata hospitals, and the
 
 ## What we built
 
-CareBridge AI gives each patient one record they control. Patients add prescriptions and reports by text, voice or photo, choose which doctor can see them with a short-lived QR or code, and can delete everything. A doctor who is given access gets a source-linked briefing with allergy, same-drug-family, previously-failed-medicine and repeated-test alerts.
+Swasthya Setu gives each patient one record they control. Patients add prescriptions and reports by text, voice or photo, choose which doctor can see them with a short-lived QR or code, and can delete everything. A doctor who is given access gets a source-linked briefing with allergy, same-drug-family, previously-failed-medicine and repeated-test alerts.
 
-- **Patient:** add a prescription or report in one step, manage medicines (with stop reasons and dose changes), share with a doctor, and use "Forget me".
-- **Doctor:** redeem a sharing pass, read the memory briefing and the record briefing, and get an optional AI gist of an uploaded report.
+- **Patient:** add a prescription or report in one step (type it, speak it, attach a file, or take several photos that are saved as one PDF), manage medicines (with stop reasons and dose changes), search reports by name or on a calendar, share with a doctor, and use "Forget me".
+- **Doctor:** scan the patient's QR code with the camera or enter the code, read the memory briefing and the record briefing, search and preview reports, and dictate a consultation in Bengali or English to generate a prescription draft that is saved to the patient's record.
+- **Language:** a button in the top corner switches the pages between English and Bengali, and the patient can save the choice in their profile.
 - **Safety:** alerts come from database rules, not from a model. Geniffy supplies narrative memory.
 
 ## How Geniffy is used
@@ -65,7 +70,7 @@ Goal: a doctor opens an unfamiliar patient and sees allergies, failed medicines 
 
 ![Architecture](docs/architecture.png)
 
-The browser talks only to Next.js API routes. The routes check the user's role and consent in Supabase (row-level security), save and read patient memory through `src/memory/`, and, only when a doctor asks and confirms, send one report to Google Gemini for a short gist.
+The browser talks only to Next.js API routes. The routes check the user's role and consent in Supabase (row-level security) and save and read patient memory through `src/memory/`. Voice dictation, the photo-to-PDF step and the QR reader run in the browser.
 
 ## Project structure
 
@@ -82,7 +87,7 @@ The browser talks only to Next.js API routes. The routes check the user's role a
     ├── memory/           # the only code that talks to Geniffy
     ├── app/              # pages and API routes (src/app/api)
     ├── components/       # UI components
-    └── lib/              # Supabase clients, ingredient lookup, AI report helper
+    └── lib/              # Supabase clients, ingredient lookup, dictation and PDF helpers
 ```
 
 ## Run it locally
@@ -91,11 +96,11 @@ The browser talks only to Next.js API routes. The routes check the user's role a
 git clone https://github.com/sudipseth416-cmyk/CareBridge_AI.git
 cd CareBridge_AI
 git checkout change-1
-cp .env.example .env.local   # add your Supabase keys, GENIFFY_API_KEY and optional Gemini keys
+cp .env.example .env.local   # add your Supabase keys and GENIFFY_API_KEY
 npm install && npm run dev
 ```
 
-Open `http://localhost:3000`. Never commit `.env.local`. Keep `GENIFFY_API_KEY` and `GEMINI_API_KEY` in server code only.
+Open `http://localhost:3000`. Never commit `.env.local`. Keep `GENIFFY_API_KEY` in server code only.
 
 Database: run these files in the Supabase SQL Editor, in order, on a **test** project:
 
@@ -112,7 +117,7 @@ Doctor accounts are created by an administrator. Public sign-up creates patient 
 | --- | --- |
 | Frontend | Next.js, React, TypeScript |
 | Backend | Next.js API routes, Supabase (Postgres, Auth, private Storage, row-level security) |
-| AI model | Google Gemini, only for the optional report gist. Safety alerts are rule-based. |
+| AI model | None in the interface for reports. Safety alerts are rule-based. |
 | Memory | Geniffy |
 
 ## Built with Geniffy (coding agent)
@@ -123,9 +128,9 @@ Coding agent connected to Geniffy over MCP while building: <agent name>. Proof: 
 
 - Demo data only. Not clinically validated, and not for real patients.
 - Alerts support a doctor's decision and do not replace it. No alert does not mean a prescription is safe.
-- The AI report gist can contain mistakes. It is labelled unverified and a doctor must check the original.
-- Voice input needs Chrome or Edge, and works on `localhost` or `https`.
-- Bengali is partly supported. The voice input and the report gist can use Bengali, but not every screen is translated yet.
+- Voice dictation turns speech into a draft using simple rules. The doctor must check every field before saving.
+- Voice input, the camera and the QR scanner need Chrome or Edge on `localhost` or `https`.
+- Bengali covers most screens, but some text, names and medicine brands stay in English.
 
 ## Team
 

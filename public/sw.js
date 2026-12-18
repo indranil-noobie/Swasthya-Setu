@@ -1,4 +1,4 @@
-const CACHE_NAME='carebridge-shell-v1';
+const CACHE_NAME='swasthya-setu-shell-v2';
 const SHELL=['/offline.html','/manifest.webmanifest','/icon.svg'];
 self.addEventListener('install',event=>{
   event.waitUntil(caches.open(CACHE_NAME).then(cache=>cache.addAll(SHELL)));
