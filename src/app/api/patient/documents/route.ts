@@ -1,8 +1,11 @@
+import {remember} from '@/lib/memory';
 import {NextResponse} from 'next/server';
 import {createClient,getAuthUser} from '@/lib/supabase/server';
 
 const fail=(message:string,status=400)=>NextResponse.json({error:message},{status});
 const allowedTypes=new Set(['application/pdf','image/jpeg','image/png','image/webp']);
+// Links to private files are signed for one hour, long enough to browse and preview reports without them expiring.
+const LINK_SECONDS=3600;
 export async function POST(request:Request){
  const supabase=await createClient();
  const {data:{user}}=await getAuthUser(supabase);
@@ -24,6 +27,7 @@ export async function POST(request:Request){
  if(uploadError)return fail('Document upload failed. Check your connection and retry.',502);
  const {data:document,error:documentError}=await supabase.from('medical_documents').insert({patient_id:patient.id,uploaded_by:user.id,bucket_name:bucket,object_path:path,media_type:file.type,display_name:title,document_date:date,source_status:'patient_reported'}).select('id,display_name,document_date,media_type').single();
  if(documentError){await supabase.storage.from(bucket).remove([path]);return fail('The file uploaded but its record could not be saved. Please retry.',500);}
+ await remember(user.id,`I uploaded a medical report titled ${title}${date?` dated ${date}`:''}.`);
  return NextResponse.json({document:{id:document.id,title:document.display_name,date:document.document_date,mimeType:document.media_type}},{status:201});
 }
 
@@ -37,7 +41,7 @@ export async function GET(){
  const {data,error}=await supabase.from('medical_documents').select('id,display_name,document_date,media_type,bucket_name,object_path,source_status').eq('patient_id',patient.id).order('document_date',{ascending:false});
  if(error)return fail('Could not load documents. Please retry.',500);
  const documents=await Promise.all((data??[]).map(async doc=>{
-  const {data:signed,error:signedError}=await supabase.storage.from(doc.bucket_name).createSignedUrl(doc.object_path,60);
+  const {data:signed,error:signedError}=await supabase.storage.from(doc.bucket_name).createSignedUrl(doc.object_path,LINK_SECONDS);
   return{id:doc.id,title:doc.display_name,date:doc.document_date,mimeType:doc.media_type,status:doc.source_status,url:signedError?null:signed?.signedUrl??null};
  }));
  return NextResponse.json({documents});

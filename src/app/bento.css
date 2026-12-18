@@ -1,0 +1,59 @@
+/* Bento look for every in-app screen except the patient dashboard. The hero page and the sidebar are untouched.
+   Loaded last, so these rules win over the older card styles. */
+:root{
+ --ss-font:"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans","Noto Sans Bengali",sans-serif;
+ --bn-pink:#F0A4CC;--bn-blue:#95BAE8;--bn-yellow:#F1D369;--bn-olive:#A8BC75;--bn-beige:#EEE9E1;--bn-ink:#14171B;--bn-muted:#33363d;
+}
+
+/* Standard font everywhere. Only the large hero wordmark keeps its own lettering so the hero layout does not change. */
+html,body,button,input,select,textarea,
+body *:not(svg):not(svg *):not(pre):not(code):not(.hero__word):not(.hero__word *){font-family:var(--ss-font)!important}
+
+/* ---- Tiles ---- */
+.app-layout:not([data-page="/patient/dashboard"]) .main .card{
+ --bf:var(--bn-beige);
+ background:var(--bf)!important;border:0!important;border-radius:20px!important;box-shadow:none!important;backdrop-filter:none!important;color:var(--bn-ink)!important;
+}
+.app-layout:not([data-page="/patient/dashboard"]) .main .card:nth-of-type(5n+1){--bf:var(--bn-pink)}
+.app-layout:not([data-page="/patient/dashboard"]) .main .card:nth-of-type(5n+2){--bf:var(--bn-blue)}
+.app-layout:not([data-page="/patient/dashboard"]) .main .card:nth-of-type(5n+3){--bf:var(--bn-yellow)}
+.app-layout:not([data-page="/patient/dashboard"]) .main .card:nth-of-type(5n+4){--bf:var(--bn-olive)}
+.app-layout:not([data-page="/patient/dashboard"]) .main .card:nth-of-type(5n+5){--bf:var(--bn-beige)}
+/* second column starts on a different colour so neighbours differ */
+.app-layout:not([data-page="/patient/dashboard"]) .main .grid>div:nth-child(even) .card:nth-of-type(5n+1){--bf:var(--bn-blue)}
+.app-layout:not([data-page="/patient/dashboard"]) .main .grid>div:nth-child(even) .card:nth-of-type(5n+2){--bf:var(--bn-yellow)}
+.app-layout:not([data-page="/patient/dashboard"]) .main .grid>div:nth-child(even) .card:nth-of-type(5n+3){--bf:var(--bn-olive)}
+.app-layout:not([data-page="/patient/dashboard"]) .main .grid>div:nth-child(even) .card:nth-of-type(5n+4){--bf:var(--bn-beige)}
+.app-layout:not([data-page="/patient/dashboard"]) .main .grid>div:nth-child(even) .card:nth-of-type(5n+5){--bf:var(--bn-pink)}
+.app-layout:not([data-page="/patient/dashboard"]) .main .modal-backdrop .card{--bf:#ffffff!important}
+
+.app-layout:not([data-page="/patient/dashboard"]) .main :is(.card-title,.row-title,.metric-number,.title,h1,h2,h3,h4){color:var(--bn-ink)!important}
+.app-layout:not([data-page="/patient/dashboard"]) .main :is(.row-sub,.muted,.small,.metric-foot,.metric-top,.subtitle,.eyebrow,.timeline-date,.timeline-desc){color:var(--bn-muted)!important}
+.app-layout:not([data-page="/patient/dashboard"]) .main .title{font-weight:500!important;letter-spacing:-.02em!important}
+.app-layout:not([data-page="/patient/dashboard"]) .main .card-title{font-weight:600!important}
+.app-layout:not([data-page="/patient/dashboard"]) .main .metric-number{font-weight:700!important}
+.app-layout:not([data-page="/patient/dashboard"]) .main .text-link{color:var(--bn-ink)!important;text-decoration:underline!important}
+
+/* ---- Inner boxes ---- */
+.app-layout:not([data-page="/patient/dashboard"]) .main :is(.record-preview,.report-card,.offline-banner,.doctor-patient-card){background:rgba(255,255,255,.66)!important;border:0!important;border-radius:16px!important;color:var(--bn-ink)!important;box-shadow:none!important}
+.app-layout:not([data-page="/patient/dashboard"]) .main .alert{background:#fcf0ee!important;border:0!important;border-radius:16px!important;color:#96342d!important}
+.app-layout:not([data-page="/patient/dashboard"]) .main .list-row{border-color:rgba(20,23,27,.12)!important}
+.app-layout:not([data-page="/patient/dashboard"]) .main :is(.row-icon,.avatar,.icon-btn,.report-file){background:#ffffff!important;color:var(--bn-ink)!important;border-radius:50%!important}
+.app-layout:not([data-page="/patient/dashboard"]) .main .timeline-dot{background:var(--bn-ink)!important}
+.app-layout:not([data-page="/patient/dashboard"]) .main :is(.table th,.table td){background:transparent!important;border-color:rgba(20,23,27,.12)!important;color:var(--bn-ink)!important}
+
+/* ---- Controls ---- */
+.app-layout:not([data-page="/patient/dashboard"]) .main :is(input:not([type=checkbox]):not([type=radio]),select,textarea){background:#ffffff!important;color:var(--bn-ink)!important;border:1px solid #706e6d!important;border-radius:12px!important;box-shadow:none!important}
+.app-layout:not([data-page="/patient/dashboard"]) .main .btn{border-radius:999px!important;box-shadow:none!important;font-weight:500!important}
+.app-layout:not([data-page="/patient/dashboard"]) .main .btn-primary{background:var(--bn-ink)!important;color:#F9FAFC!important;border:0!important}
+.app-layout:not([data-page="/patient/dashboard"]) .main :is(.btn-secondary,.btn-soft){background:#ffffff!important;color:var(--bn-ink)!important;border:1px solid rgba(20,23,27,.18)!important}
+.app-layout:not([data-page="/patient/dashboard"]) .main .pill-tab{border-radius:999px!important;background:#ffffff!important;color:var(--bn-ink)!important;border:1px solid rgba(20,23,27,.18)!important}
+.app-layout:not([data-page="/patient/dashboard"]) .main .pill-tab.active{background:var(--bn-ink)!important;color:#F9FAFC!important}
+.app-layout:not([data-page="/patient/dashboard"]) .main .memory-page button{background:var(--bn-ink)!important;color:#F9FAFC!important;border:0!important;border-radius:999px!important;padding:8px 16px!important}
+.app-layout:not([data-page="/patient/dashboard"]) .main .tag{background:rgba(255,255,255,.78)!important;color:var(--bn-ink)!important;border:1px solid rgba(20,23,27,.14)!important;border-radius:999px!important}
+.app-layout:not([data-page="/patient/dashboard"]) .main .tag-red{background:#B92D28!important;color:#ffffff!important;border-color:#B92D28!important}
+.toast{background:var(--bn-ink)!important;color:#F9FAFC!important;border-radius:16px!important}
+
+/* ---- Sign-in card ---- */
+.cb-auth{border-radius:28px!important;box-shadow:none!important}
+.cb-primary{border-radius:999px!important;background:var(--bn-ink)!important;color:#F9FAFC!important}

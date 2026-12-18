@@ -12,12 +12,15 @@ import './welcome.css';
 import './hero.css';
 import './buttons.css';
 import './theme-navy.css';
+import './bento.css';
+import './bento-colors.css';
 import { AppShell } from '@/components/app-shell';
 
 export const metadata: Metadata = {
-  title: 'CareBridge AI | Better-informed care, everywhere',
+  title: 'Swasthya Setu | Better-informed care, everywhere',
   description: 'One continuous medical history for better-informed care.',
   manifest: '/manifest.webmanifest',
+  icons: { icon: '/icon.svg', shortcut: '/icon.svg', apple: '/icon.svg' },
 };
 export const viewport: Viewport = { themeColor: '#f5f9fc' };
 

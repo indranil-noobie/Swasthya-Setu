@@ -51,3 +51,10 @@
 .glass-side .gn-scope[data-gn-theme]{--gn-card:#ffe9dd;--gn-tint:#ffd8c2}
 .app-layout:has(>.glass-side)::before{display:none}
 .mobile-nav{background:rgba(255,233,221,.97);border-top-color:#f6d3c0}
+
+.memory-page section{display:grid;gap:10px;margin-bottom:14px;justify-items:start}
+.memory-page textarea{width:100%;padding:10px;border:1px solid #e0d5ce;border-radius:8px;font:inherit}
+.memory-page button{padding:10px 16px;border:0;border-radius:8px;background:#3877aa;color:#fff}
+.memory-page button:disabled{opacity:.6}
+.memory-error{color:#a34f45}
+.mobile-nav{grid-auto-flow:column;grid-auto-columns:1fr;grid-template-columns:none}

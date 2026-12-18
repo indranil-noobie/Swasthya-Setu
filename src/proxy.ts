@@ -11,8 +11,22 @@ const ROLE_TTL_SECONDS=300;
 export async function proxy(request:NextRequest){
  const pathname=request.nextUrl.pathname;
  const isProtected=pathname.startsWith('/patient')||pathname.startsWith('/doctor');
+ // Demo mode: the ss_demo cookie lets the page shells open without sign-in. The pages then run on
+ // built-in synthetic data in the browser. No server data is exposed, and every real API still requires a real session.
+ const demo=request.cookies.get('ss_demo')?.value;
+ const inDemo=demo==='patient'||demo==='doctor';
  // Public pages (home, login, register) need no session work at all.
- if(!isProtected)return NextResponse.next({request});
+ if(!isProtected){
+  const open=NextResponse.next({request});
+  // A real visit to the home or sign-in page ends the demo, so a real login never shows demo data.
+  if(inDemo&&(pathname==='/'||pathname.startsWith('/auth'))&&request.headers.get('sec-fetch-dest')==='document')open.cookies.delete('ss_demo');
+  return open;
+ }
+ if(inDemo){
+  const expectedDemo=pathname.startsWith('/doctor')?'doctor':'patient';
+  if(demo===expectedDemo)return NextResponse.next({request});
+  return NextResponse.redirect(new URL(demo==='doctor'?'/doctor/dashboard':'/patient/dashboard',request.url));
+ }
 
  let response=NextResponse.next({request});
  const url=process.env.NEXT_PUBLIC_SUPABASE_URL;

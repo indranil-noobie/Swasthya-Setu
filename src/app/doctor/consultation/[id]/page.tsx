@@ -5,6 +5,7 @@ import { useParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { ArrowLeft, CalendarDays, FileText, Pill } from 'lucide-react';
 import { Card, CardHeading, PageHeading, Status } from '@/components/ui';
+import { formatResult } from '@/lib/format-result';
 
 type VisitDetail = { visit: { id: string; patient_id: string; institution: string; reason: string | null; occurred_at: string; source_status: string; follow_up: string | null }; patient: { profiles?: { full_name?: string } | { full_name?: string }[] }; diagnoses: any[]; medicines: any[]; investigations: any[]; canEdit: boolean };
 export default function ConsultationDetailPage() {
@@ -18,7 +19,7 @@ export default function ConsultationDetailPage() {
    <Card className="section-card"><CardHeading title={name || 'Authorized patient'} action={<Status tone={data.visit.source_status === 'clinician_confirmed' ? 'green' : 'warn'}>{data.visit.source_status === 'clinician_confirmed' ? 'Clinician confirmed' : 'Patient reported'}</Status>} /><div className="record-preview"><h3>{data.visit.reason || 'Care visit'}</h3><p><CalendarDays size={14}/> {new Date(data.visit.occurred_at).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })} · {data.visit.institution}</p>{data.visit.follow_up && <p><strong>Follow-up:</strong> {data.visit.follow_up}</p>}</div></Card>
    <div style={{ height: 15 }}/><div className="grid grid-3"><Card className="section-card"><CardHeading title="Diagnoses" action={<FileText size={16}/>} />{data.diagnoses.length ? data.diagnoses.map(item => <div className="record-preview" key={item.id} style={{ marginTop: 9 }}><strong>{item.name}</strong><p>{item.diagnosed_at ? new Date(item.diagnosed_at).toLocaleDateString() : 'Date not recorded'}</p></div>) : <p className="small muted">No diagnosis linked to this visit.</p>}</Card>
     <Card className="section-card"><CardHeading title="Medicines" action={<Pill size={16}/>} />{data.medicines.length ? data.medicines.map(item => <div className="record-preview" key={item.id} style={{ marginTop: 9 }}><strong>{item.name}</strong><p>{[item.dosage, item.frequency, item.duration, item.status].filter(Boolean).join(' · ')}</p><p>Verified ingredients: {item.ingredients?.length ? item.ingredients.join(', ') : 'Not recorded'}</p></div>) : <p className="small muted">No medicine linked to this visit.</p>}</Card>
-    <Card className="section-card"><CardHeading title="Investigations" action={<FileText size={16}/>} />{data.investigations.length ? data.investigations.map(item => <div className="record-preview" key={item.id} style={{ marginTop: 9 }}><strong>{item.test_name}</strong><p>{JSON.stringify(item.result ?? {})}</p></div>) : <p className="small muted">No investigation linked to this visit.</p>}</Card>
+    <Card className="section-card"><CardHeading title="Investigations" action={<FileText size={16}/>} />{data.investigations.length ? data.investigations.map(item => <div className="record-preview" key={item.id} style={{ marginTop: 9 }}><strong>{item.test_name}</strong><p>{formatResult(item.result)}</p></div>) : <p className="small muted">No investigation linked to this visit.</p>}</Card>
    </div>
   </>}
  </div>;

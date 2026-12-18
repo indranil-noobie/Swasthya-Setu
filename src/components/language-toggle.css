@@ -1,4 +1,5 @@
-.language-toggle{position:fixed;right:16px;bottom:16px;z-index:60;padding:9px 16px;border:1px solid #fff;border-radius:999px;background:rgba(255,255,255,.82);color:#0c4a6e;font:600 13px 'DM Sans',sans-serif;box-shadow:0 6px 18px -6px #07598599;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);cursor:pointer}
-@media(max-width:700px){.language-toggle{right:12px;bottom:calc(92px + env(safe-area-inset-bottom))}}
+.language-toggle{position:fixed;top:14px;right:16px;z-index:60;padding:8px 16px;border:1px solid rgba(20,23,27,.2);border-radius:999px;background:rgba(255,255,255,.92);color:#14171B;font:600 13px/1.2 'Segoe UI',Roboto,Arial,'Nirmala UI',sans-serif;box-shadow:none;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);cursor:pointer}
+.language-toggle--inline{position:static;margin-right:8px;background:#fff}
+@media(max-width:700px){.language-toggle:not(.language-toggle--inline){top:10px;right:12px}}
 html[lang=bn] body *:not(.hero__mark,.hero__mark *){letter-spacing:normal!important}
 html[lang=bn] :is(.btn,.cbb){white-space:nowrap}
