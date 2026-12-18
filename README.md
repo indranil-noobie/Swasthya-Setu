@@ -97,8 +97,8 @@ There is no separate `src/server/` folder. In Next.js the server code (API route
 ## Run it locally
 
 ```bash
-git clone https://github.com/sudipseth416-cmyk/CareBridge_AI.git
-cd CareBridge_AI
+git clone https://github.com/indranil-noobie/Swasthya-Setu.git
+cd Swasthya-Setu
 git checkout change-1
 cp .env.example .env.local   # add your Supabase keys and GENIFFY_API_KEY
 npm install && npm run dev
@@ -149,8 +149,8 @@ Proof:
 
 | Name | Role | GitHub |
 | --- | --- | --- |
-| | | |
-| | | |
+| Indranil Saha | Lead developer: backend and API routes, database and security, Geniffy memory integration, voice, QR and photo features, testing and deployment | [@indranil-noobie](https://github.com/indranil-noobie) |
+| Sudip Seth | Idea and problem research, frontend and design feedback, demo and testing | [@sudipseth416-cmyk](https://github.com/sudipseth416-cmyk) |
 
 ## Submission checklist
 
