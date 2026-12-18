@@ -31,6 +31,9 @@ let meds:Med[]=[
  {id:'m4',name:'Diclofenac',dose:'50 mg',frequency:'Twice daily',duration:'5 days',date:'2026-04-30',status:'stopped',stopReason:'Stomach pain after taking it',stopCategory:'side_effect',stoppedAt:'2026-05-04',ingredients:['diclofenac']},
 ];
 let extraRecords:any[]=[];
+// Visits the demo doctor saves from the consultation page (kept only in this tab).
+type SavedVisit={visit:{id:string;occurred_at:string;reason:string;institution:string;follow_up:string|null;source_status:string};diagnosis:string|null;medicine:Med|null;investigation:string|null};
+let saved:SavedVisit[]=[];
 type Doc={id:string;title:string;date:string;mimeType:string;status:string;url?:string;place?:string;rows?:string[][]};
 let docs:Doc[]=[
  {id:'d1',title:'Blood test (CBC, creatinine)',date:'2026-07-29',mimeType:'image/svg+xml',status:'clinician_confirmed',place:'Apollo Gleneagles Hospitals, Kolkata',rows:[['Haemoglobin','11.8 g/dL','12.0 to 15.5','LOW'],['White cell count','7,200 /uL','4,000 to 11,000','normal'],['Creatinine','1.1 mg/dL','0.6 to 1.1','normal']]},
@@ -52,14 +55,14 @@ function docUrl(doc:Doc){
  if(doc.url)return doc.url;
  const rows=doc.rows??[];
  const lines=rows.map((row,i)=>`<text x="30" y="${170+i*36}" font-size="16" fill="#172f45">${esc(row[0])}</text><text x="290" y="${170+i*36}" font-size="16" fill="#172f45">${esc(row[1])}</text><text x="450" y="${170+i*36}" font-size="16" fill="#6b8196">${esc(row[2])}</text><text x="640" y="${170+i*36}" font-size="16" font-weight="700" fill="${row[3]==='normal'?'#1f7a45':'#b4541d'}">${esc(row[3])}</text>`).join('');
- const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="760" height="${230+rows.length*36}" font-family="Arial,sans-serif"><rect width="100%" height="100%" fill="#ffffff"/><text x="30" y="46" font-size="22" font-weight="700" fill="#2b6290">${esc(doc.place??'Hospital')}</text><text x="30" y="78" font-size="17" fill="#172f45">${esc(doc.title)} \u00b7 ${esc(doc.date)}</text><text x="30" y="104" font-size="14" fill="#b4541d">SAMPLE REPORT \u00b7 made-up data for the demo</text><text x="30" y="145" font-size="14" fill="#6b8196">Test</text><text x="290" y="145" font-size="14" fill="#6b8196">Result</text><text x="450" y="145" font-size="14" fill="#6b8196">Printed range</text><text x="640" y="145" font-size="14" fill="#6b8196">Flag</text>${lines}</svg>`;
+ const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="760" height="${230+rows.length*36}" font-family="Arial,sans-serif"><rect width="100%" height="100%" fill="#ffffff"/><text x="30" y="46" font-size="22" font-weight="700" fill="#2b6290">${esc(doc.place??'Hospital')}</text><text x="30" y="78" font-size="17" fill="#172f45">${esc(doc.title)} · ${esc(doc.date)}</text><text x="30" y="104" font-size="14" fill="#b4541d">SAMPLE REPORT · made-up data for the demo</text><text x="30" y="145" font-size="14" fill="#6b8196">Test</text><text x="290" y="145" font-size="14" fill="#6b8196">Result</text><text x="450" y="145" font-size="14" fill="#6b8196">Printed range</text><text x="640" y="145" font-size="14" fill="#6b8196">Flag</text>${lines}</svg>`;
  doc.url=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'}));
  return doc.url;
 }
 
 function recordList(){
  const out:any[]=[
-  ...meds.map(m=>({id:m.id,kind:'Prescription',title:m.name,hospital:'Medication record',date:m.date,diagnosis:m.name,details:`${m.dose} \u00b7 ${m.frequency}`,status:'confirmed'})),
+  ...meds.map(m=>({id:m.id,kind:'Prescription',title:m.name,hospital:'Medication record',date:m.date,diagnosis:m.name,details:`${m.dose} · ${m.frequency}`,status:'confirmed'})),
   {id:'a1',kind:'Allergy',title:'Penicillin allergy',hospital:'Patient record',date:'2024-03-12',diagnosis:'Penicillin',details:'Skin rash',status:'confirmed'},
   {id:'i1',kind:'Investigation',title:'HbA1c',hospital:'Medical record',date:'2026-05-19',diagnosis:'Investigation',details:'{"notes":"7.9 %"}',status:'confirmed'},
   {id:'i2',kind:'Investigation',title:'Blood test (CBC, creatinine)',hospital:'Medical record',date:'2026-07-29',diagnosis:'Investigation',details:'{"notes":"Haemoglobin 11.8 g/dL"}',status:'confirmed'},
@@ -68,6 +71,9 @@ function recordList(){
   {id:'v3',kind:'Visit',title:'Blood pressure review',hospital:'Burdwan Medical College and Hospital',date:'2026-02-10',diagnosis:'Visit',details:'',status:'confirmed'},
   {id:'g1',kind:'Diagnosis',title:'Type 2 diabetes',hospital:'Clinical record',date:'2025-11-02',diagnosis:'Type 2 diabetes',details:'Diagnosis',status:'confirmed'},
   ...docs.map(d=>({id:d.id,kind:'Report',title:d.title,hospital:'Uploaded document',date:d.date,diagnosis:'Medical document',details:d.mimeType,status:d.status==='clinician_confirmed'?'confirmed':'reported'})),
+  ...saved.map(s=>({id:s.visit.id,kind:'Visit',title:s.visit.reason,hospital:s.visit.institution,date:s.visit.occurred_at.slice(0,10),diagnosis:'Visit',details:s.visit.follow_up||'',status:'confirmed'})),
+  ...saved.filter(s=>s.diagnosis).map(s=>({id:`${s.visit.id}-g`,kind:'Diagnosis',title:s.diagnosis,hospital:s.visit.institution,date:s.visit.occurred_at.slice(0,10),diagnosis:s.diagnosis,details:'Diagnosis',status:'confirmed'})),
+  ...saved.filter(s=>s.investigation).map(s=>({id:`${s.visit.id}-i`,kind:'Investigation',title:s.investigation,hospital:s.visit.institution,date:s.visit.occurred_at.slice(0,10),diagnosis:'Investigation',details:'',status:'confirmed'})),
   ...extraRecords,
  ];
  return out.sort((a,b)=>String(b.date).localeCompare(String(a.date)));
@@ -84,16 +90,21 @@ function safetyAlerts(name:string){
 
 function doctorDetail(){
  return{
-  patient:{id:PID,name:profile.name,dateOfBirth:profile.dateOfBirth,bloodGroup:profile.bloodGroup,canWrite:false},
+  patient:{id:PID,name:profile.name,dateOfBirth:profile.dateOfBirth,bloodGroup:profile.bloodGroup,canWrite:true},
   visits:[
+   ...saved.map(s=>s.visit),
    {id:'v1',occurred_at:'2026-07-29T12:00:00Z',reason:'Blood test review',institution:'Apollo Gleneagles Hospitals',follow_up:'Repeat haemoglobin in 3 months',source_status:'clinician_confirmed'},
    {id:'v2',occurred_at:'2026-05-04T12:00:00Z',reason:'Stomach pain, Diclofenac stopped',institution:'SSKM Hospital (IPGMER)',follow_up:null,source_status:'clinician_confirmed'},
    {id:'v3',occurred_at:'2026-02-10T12:00:00Z',reason:'Blood pressure review',institution:'Burdwan Medical College and Hospital',follow_up:null,source_status:'clinician_confirmed'},
   ],
-  diagnoses:[{id:'g1',diagnosed_at:'2025-11-02T12:00:00Z',name:'Type 2 diabetes',source_status:'clinician_confirmed'}],
+  diagnoses:[
+   ...saved.filter(s=>s.diagnosis).map(s=>({id:`${s.visit.id}-g`,diagnosed_at:s.visit.occurred_at,name:s.diagnosis,source_status:'clinician_confirmed'})),
+   {id:'g1',diagnosed_at:'2025-11-02T12:00:00Z',name:'Type 2 diabetes',source_status:'clinician_confirmed'},
+  ],
   allergies:[{id:'a1',substance:'Penicillin',reaction:'Skin rash',source_status:'clinician_confirmed',created_at:'2024-03-12T12:00:00Z'}],
   medications:meds.map(m=>({id:m.id,name:m.name,dosage:m.dose,strength:null,frequency:m.frequency,status:m.status,started_at:m.date,created_at:`${m.date}T12:00:00Z`,source_status:'clinician_confirmed'})),
   investigations:[
+   ...saved.filter(s=>s.investigation).map(s=>({id:`${s.visit.id}-i`,test_name:s.investigation,performed_at:s.visit.occurred_at,result:{},source_status:'clinician_confirmed'})),
    {id:'i1',test_name:'HbA1c',performed_at:'2026-05-19T12:00:00Z',result:{notes:'7.9 %'},source_status:'clinician_confirmed'},
    {id:'i2',test_name:'Blood test (CBC, creatinine)',performed_at:'2026-07-29T12:00:00Z',result:{notes:'Haemoglobin 11.8 g/dL'},source_status:'clinician_confirmed'},
   ],
@@ -162,7 +173,7 @@ async function respond(role:DemoRole,url:URL,method:string,rawBody:any):Promise<
  }
 
  // Doctor side: exactly one patient
- if(path==='/api/doctor/patients'&&method==='GET')return json({patients:[{id:PID,name:profile.name,dateOfBirth:profile.dateOfBirth,bloodGroup:profile.bloodGroup,canWrite:false,latestVisit:{occurred_at:'2026-07-29T12:00:00Z',institution:'Apollo Gleneagles Hospitals',reason:'Blood test review'}}]});
+ if(path==='/api/doctor/patients'&&method==='GET')return json({patients:[{id:PID,name:profile.name,dateOfBirth:profile.dateOfBirth,bloodGroup:profile.bloodGroup,canWrite:true,latestVisit:saved.length?{occurred_at:saved[0].visit.occurred_at,institution:saved[0].visit.institution,reason:saved[0].visit.reason}:{occurred_at:'2026-07-29T12:00:00Z',institution:'Apollo Gleneagles Hospitals',reason:'Blood test review'}}]});
  const memoryMatch=path.match(/^\/api\/doctor\/patients\/([^/]+)\/memory$/);
  if(memoryMatch&&method==='GET')return json({summary:memories.map(item=>item.text).join('\n')});
  const detailMatch=path.match(/^\/api\/doctor\/patients\/([^/]+)$/);
@@ -174,6 +185,50 @@ async function respond(role:DemoRole,url:URL,method:string,rawBody:any):Promise<
   const stopped=meds.filter(item=>item.status==='stopped').map(item=>`${item.name} (${item.stopReason||'stopped'}, ${item.stoppedAt})`).join('; ');
   const text=`Consultation briefing for ${profile.name}\nReason: ${body.reason}\n\nAllergies: Penicillin, skin rash (noted 12 Mar 2024, Howrah District Hospital)\nCurrent medicines: ${active||'none'}\nStopped before: ${stopped||'none'}\nRecent investigations: HbA1c 7.9 % (19 May 2026, SSKM Hospital); Blood test, haemoglobin 11.8 g/dL (29 Jul 2026, Apollo Gleneagles Hospitals)\n\nSynthetic demo data.`;
   return json({briefing:text,allergyConflict:conflict});
+ }
+
+ // Safety checks used by the voice-to-prescription card
+ if(path==='/api/doctor/checks'&&method==='POST'){
+  const drugs:string[]=Array.isArray(body.drugs)?body.drugs.map(String):[];
+  const tests:string[]=Array.isArray(body.tests)?body.tests.map(String):[];
+  const alerts=drugs.flatMap(name=>safetyAlerts(name));
+  const repeats=tests.filter(test=>/hba1c|cbc|blood/i.test(test)).map(test=>{
+   const last=/hba1c/i.test(test)?'2026-05-19':'2026-07-29';
+   const days=Math.floor((Date.now()-new Date(`${last}T12:00:00`).getTime())/86400000);
+   return{test,lastPerformed:last,daysSince:days,windowDays:30,hospital:last==='2026-05-19'?'SSKM Hospital (IPGMER)':'Apollo Gleneagles Hospitals'};
+  }).filter(item=>item.daysSince<=item.windowDays);
+  return json({alerts,repeats,checksAvailable:true,disclaimer:'Rule-based checks on recorded data. A clinician must review every alert.'});
+ }
+
+ // Save a consultation (kept only in this tab)
+ if(path==='/api/doctor/consultations'&&method==='POST'){
+  const reason=String(body.reason||'').trim();
+  if(body.patientId!==PID||reason.length<3)return json({error:'Choose an authorized patient and enter the consultation reason.'},400);
+  const medicine=String(body.medicine||'').trim();
+  if(medicine&&(!body.dosage||!body.frequency))return json({error:'Enter the dose and frequency for the medicine.'},400);
+  const ingredients:string[]=Array.isArray(body.ingredients)?body.ingredients.map(String):[];
+  if(ingredients.some(item=>/penicillin|amoxicillin|ampicillin|clavulan/i.test(item))&&body.allergyReviewed!==true)return json({error:'Potential allergy conflict. Verify ingredients and confirm review before saving.'},403);
+  const id=`dv${++counter}`;
+  const entry:SavedVisit={visit:{id,occurred_at:new Date().toISOString(),reason,institution:'Demo clinic',follow_up:String(body.followUp||'').trim()||null,source_status:'clinician_confirmed'},diagnosis:String(body.diagnosis||'').trim()||null,medicine:null,investigation:String(body.investigation||'').trim()||null};
+  if(medicine){
+   const med:Med={id:`m${++counter}`,name:medicine,dose:String(body.dosage),frequency:String(body.frequency),duration:String(body.duration||''),date:today(),status:'active',stopReason:null,stopCategory:null,stoppedAt:null,ingredients};
+   meds=[med,...meds];entry.medicine=med;
+  }
+  saved=[entry,...saved];
+  return json({visitId:id,allergyConflict:false},201);
+ }
+ const visitMatch=path.match(/^\/api\/doctor\/consultations\/([^/]+)$/);
+ if(visitMatch&&method==='GET'){
+  const entry=saved.find(item=>item.visit.id===visitMatch[1]);
+  if(!entry)return json({error:'Visit not found or access was not granted.'},404);
+  return json({
+   visit:{...entry.visit,patient_id:PID},
+   patient:{profiles:{full_name:profile.name}},
+   diagnoses:entry.diagnosis?[{id:`${entry.visit.id}-g`,name:entry.diagnosis,diagnosed_at:entry.visit.occurred_at}]:[],
+   medicines:entry.medicine?[{id:entry.medicine.id,name:entry.medicine.name,dosage:entry.medicine.dose,frequency:entry.medicine.frequency,duration:entry.medicine.duration,status:'active',ingredients:entry.medicine.ingredients}]:[],
+   investigations:entry.investigation?[{id:`${entry.visit.id}-i`,test_name:entry.investigation,result:{}}]:[],
+   canEdit:false,
+  });
  }
  return notAvailable();
 }
