@@ -52,15 +52,16 @@ Swasthya Setu gives each patient one record they control. Patients add prescript
 
 | Step | What happens | Code |
 | --- | --- | --- |
-| Save | When a patient adds a record, report, medicine or dose change, a short note is saved to that patient's own Geniffy space. | [src/memory/index.ts](src/memory/index.ts), [records](src/app/api/patient/records/route.ts), [medicines](src/app/api/patient/medicines/route.ts), [documents](src/app/api/patient/documents/route.ts) |
+| Save | When a patient adds a record, report, medicine or dose change, or a doctor saves a consultation, a short note is saved to that patient's own Geniffy space. | [src/memory/index.ts](src/memory/index.ts), [records](src/app/api/patient/records/route.ts), [medicines](src/app/api/patient/medicines/route.ts), [documents](src/app/api/patient/documents/route.ts), [consultations](src/app/api/doctor/consultations/route.ts) |
 | Return | Later, in a new session and on a different account (the doctor), the same patient's memory is still there. | [src/memory/index.ts](src/memory/index.ts) |
-| Retrieve | Before the doctor sees anything, the app calls `briefing({cue})` for that patient's space. | [doctor memory route](src/app/api/doctor/patients/%5Bid%5D/memory/route.ts) |
+| Retrieve | As soon as the doctor opens a patient who has shared access, the app calls `briefing({cue})` for that patient's space, before the doctor reads the rest of the record. | [doctor memory route](src/app/api/doctor/patients/%5Bid%5D/memory/route.ts) |
 | Continue | The doctor starts the visit with the patient's own notes and history instead of an empty file, and sees safety alerts from the record. | [visit-memory.tsx](src/components/visit-memory.tsx), [briefing route](src/app/api/doctor/briefing/route.ts) |
 | Correct and forget | A patient can list, correct or delete single memories, or erase the whole space with "Forget me". | [patient memory route](src/app/api/patient/memory/route.ts), [history route](src/app/api/patient/history/route.ts) |
 
 - **Spaces:** one per patient (`patient_<user id>`). A doctor can read a patient's space only while that patient's sharing pass is active.
 - **Data:** synthetic or consented test data only. Each patient's memory is kept separate, and "Forget me" erases the Geniffy space, the database rows and the stored files.
 - **All Geniffy code** lives in [src/memory/](src/memory/). `GENIFFY_API_KEY` is read on the server only.
+- **Demo mode:** the built-in sample demo (Rina Das) uses fixed sample data and does not call Geniffy. The Geniffy flow above runs only with real patient and doctor accounts.
 
 ## Impact
 
@@ -81,7 +82,8 @@ The browser talks only to Next.js API routes. The routes check the user's role a
 ├── .gitignore            # includes .env
 ├── docs/
 │   ├── slides.pdf        # the Buildathon presentation template, filled in
-│   └── architecture.png  # one diagram of how it works
+│   ├── architecture.png  # one diagram of how it works
+│   └── geniffy-*.png     # proof that the coding agent was connected to Geniffy
 ├── supabase/migrations/  # database schema, row-level security, safety rules
 └── src/
     ├── memory/           # the only code that talks to Geniffy
@@ -124,7 +126,15 @@ Doctor accounts are created by an administrator. Public sign-up creates patient 
 
 ## Built with Geniffy (coding agent)
 
-Coding agent connected to Geniffy over MCP while building: <agent name>. Proof: <screenshot or clip link>.
+The coding agent used while building was **GitHub Copilot (Agent mode) in VS Code**, connected to Geniffy over MCP (`https://api.geniffy.com/mcp`). In the session the agent called `geniffy-briefing` to recall project memory and `geniffy-remember` to save project decisions.
+
+Proof:
+
+| Screenshot | What it shows |
+| --- | --- |
+| [VS Code chat](docs/geniffy-vscode-chat.png) | Copilot in Agent mode calling `geniffy-briefing` and `geniffy-remember` |
+| [Geniffy recent calls](docs/geniffy-recent-calls.png) | `MCP /mcp briefing` and `MCP /mcp remember` calls received by Geniffy, plus the app's own reads of a patient's space |
+| [Geniffy home](docs/geniffy-home.png) | Connected app: Visual Studio Code, with calls and memories counted |
 
 ## Known limits
 
@@ -133,6 +143,7 @@ Coding agent connected to Geniffy over MCP while building: <agent name>. Proof: 
 - Voice dictation turns speech into a draft using simple rules. The doctor must check every field before saving.
 - Voice input, the camera and the QR scanner need Chrome or Edge on `localhost` or `https`.
 - Bengali covers most screens, but some text, names and medicine brands stay in English.
+- Geniffy memory reads can occasionally be slow. If a read fails, the doctor sees a retry message and the rest of the record still loads.
 
 ## Team
 
