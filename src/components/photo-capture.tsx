@@ -12,6 +12,8 @@ export function PhotoCapture({photos,setPhotos,disabled}:{photos:Photo[];setPhot
  const streamRef=useRef<MediaStream|null>(null);
  const nativeRef=useRef<HTMLInputElement>(null);
  const galleryRef=useRef<HTMLInputElement>(null);
+ const countRef=useRef(photos.length);
+ countRef.current=photos.length;
  const [open,setOpen]=useState(false);
  const [error,setError]=useState('');
  const [flash,setFlash]=useState(false);
@@ -24,11 +26,12 @@ export function PhotoCapture({photos,setPhotos,disabled}:{photos:Photo[];setPhot
  },[open]);
 
  function add(blobs:Blob[]){
-  setPhotos(previous=>{
-   const room=Math.max(0,MAX_PHOTOS-previous.length);
-   if(blobs.length>room)setError(`You can add up to ${MAX_PHOTOS} photos in one PDF.`);
-   return[...previous,...blobs.slice(0,room).map(blob=>({id:newId(),blob,url:URL.createObjectURL(blob)}))];
-  });
+  const room=Math.max(0,MAX_PHOTOS-countRef.current);
+  if(blobs.length>room)setError(`You can add up to ${MAX_PHOTOS} photos in one PDF.`);
+  const accepted=blobs.slice(0,room).map(blob=>({id:newId(),blob,url:URL.createObjectURL(blob)}));
+  if(!accepted.length)return;
+  countRef.current+=accepted.length;
+  setPhotos(previous=>[...previous,...accepted]);
  }
  function addFiles(list:FileList|null){
   if(!list)return;
@@ -57,8 +60,15 @@ export function PhotoCapture({photos,setPhotos,disabled}:{photos:Photo[];setPhot
   canvas.getContext('2d')?.drawImage(video,0,0);
   canvas.toBlob(blob=>{if(blob){add([blob]);setFlash(true);window.setTimeout(()=>setFlash(false),150);}},'image/jpeg',0.92);
  }
- function remove(id:string){setPhotos(previous=>{previous.filter(photo=>photo.id===id).forEach(photo=>URL.revokeObjectURL(photo.url));return previous.filter(photo=>photo.id!==id);});}
- function earlier(id:string){setPhotos(previous=>{const index=previous.findIndex(photo=>photo.id===id);if(index<1)return previous;const next=[...previous];[next[index-1],next[index]]=[next[index],next[index-1]];return next;});}
+ function remove(id:string){
+  const gone=photos.find(photo=>photo.id===id);
+  if(gone)URL.revokeObjectURL(gone.url);
+  setError('');
+  setPhotos(previous=>previous.filter(photo=>photo.id!==id));
+ }
+ function earlier(id:string){
+  setPhotos(previous=>{const index=previous.findIndex(photo=>photo.id===id);if(index<1)return previous;const next=[...previous];[next[index-1],next[index]]=[next[index],next[index-1]];return next;});
+ }
 
  return <div style={{display:'grid',gap:10}}>
   <div style={{display:'flex',gap:10,flexWrap:'wrap'}}>
