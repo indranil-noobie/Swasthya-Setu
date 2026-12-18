@@ -4,6 +4,8 @@ import {createClient,getAuthUser} from '@/lib/supabase/server';
 
 const fail=(message:string,status=400)=>NextResponse.json({error:message},{status});
 const allowedTypes=new Set(['application/pdf','image/jpeg','image/png','image/webp']);
+// Links to private files are signed for one hour, long enough to browse and preview reports without them expiring.
+const LINK_SECONDS=3600;
 export async function POST(request:Request){
  const supabase=await createClient();
  const {data:{user}}=await getAuthUser(supabase);
@@ -39,7 +41,7 @@ export async function GET(){
  const {data,error}=await supabase.from('medical_documents').select('id,display_name,document_date,media_type,bucket_name,object_path,source_status').eq('patient_id',patient.id).order('document_date',{ascending:false});
  if(error)return fail('Could not load documents. Please retry.',500);
  const documents=await Promise.all((data??[]).map(async doc=>{
-  const {data:signed,error:signedError}=await supabase.storage.from(doc.bucket_name).createSignedUrl(doc.object_path,60);
+  const {data:signed,error:signedError}=await supabase.storage.from(doc.bucket_name).createSignedUrl(doc.object_path,LINK_SECONDS);
   return{id:doc.id,title:doc.display_name,date:doc.document_date,mimeType:doc.media_type,status:doc.source_status,url:signedError?null:signed?.signedUrl??null};
  }));
  return NextResponse.json({documents});
