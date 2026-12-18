@@ -5,6 +5,8 @@ import Link from 'next/link';
 import {ArrowLeft,CheckCircle2,FileUp,Mic,Square,UploadCloud} from 'lucide-react';
 import {addRecord} from '@/lib/store';
 import {hospitalGroups} from '@/lib/wb-hospitals';
+import {photosToPdf} from '@/lib/photos-to-pdf';
+import {PhotoCapture,type Photo} from '@/components/photo-capture';
 import {Card,PageHeading,PrivacyNote,Status,Toast} from '@/components/ui';
 
 type Kind='Prescription'|'Report';
@@ -36,6 +38,7 @@ export default function UploadPage(){
  const [details,setDetails]=useState('');
  const [allergy,setAllergy]=useState('');
  const [file,setFile]=useState<File|null>(null);
+ const [photos,setPhotos]=useState<Photo[]>([]);
  const [saving,setSaving]=useState(false);
  const [recordSaved,setRecordSaved]=useState(false);
  const [finished,setFinished]=useState(false);
@@ -43,12 +46,14 @@ export default function UploadPage(){
  const [error,setError]=useState('');
  const [toast,setToast]=useState('');
  const fileRef=useRef<HTMLInputElement>(null);
+ const photosRef=useRef<Photo[]>([]);
+ photosRef.current=photos;
  const [listening,setListening]=useState(false);
  const [interim,setInterim]=useState('');
  const [voiceLanguage,setVoiceLanguage]=useState('bn-IN');
  const recognizerRef=useRef<any>(null);
 
- useEffect(()=>()=>{try{recognizerRef.current?.abort?.();}catch{}},[]);
+ useEffect(()=>()=>{try{recognizerRef.current?.abort?.();}catch{}photosRef.current.forEach(photo=>URL.revokeObjectURL(photo.url));},[]);
 
  function voice(){
   if(listening){try{recognizerRef.current?.stop();}catch{}return;}
@@ -84,17 +89,24 @@ export default function UploadPage(){
   try{recognizer.start();}catch{setListening(false);setError('The microphone could not start. Please try again.');}
  }
 
+ function clearPhotos(){photosRef.current.forEach(photo=>URL.revokeObjectURL(photo.url));setPhotos([]);}
+ // A chosen file and camera photos are alternatives, so choosing one clears the other.
  function pickFile(selected:File|null){
   setError('');
   if(selected&&(selected.size>10*1024*1024||!['application/pdf','image/jpeg','image/png','image/webp'].includes(selected.type))){
    setFile(null);if(fileRef.current)fileRef.current.value='';
    setError('Choose a PDF, JPG, PNG, or WebP file smaller than 10 MB.');return;
   }
+  if(selected)clearPhotos();
   setFile(selected);
+ }
+ function changePhotos(update:(previous:Photo[])=>Photo[]){
+  setPhotos(update);
+  setFile(null);if(fileRef.current)fileRef.current.value='';
  }
 
  function reset(){
-  setMedicine('');setCustomMedicine('');setCustomReport('');setHospital('');setCustomHospital('');setDetails('');setAllergy('');setFile(null);setDate(today());
+  setMedicine('');setCustomMedicine('');setCustomReport('');setHospital('');setCustomHospital('');setDetails('');setAllergy('');setFile(null);clearPhotos();setDate(today());
   setRecordSaved(false);setFinished(false);setAlertCount(0);setError('');
   if(fileRef.current)fileRef.current.value='';
  }
@@ -109,6 +121,12 @@ export default function UploadPage(){
   if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||date>today()){setError('Choose a valid date that is not in the future.');return;}
   setSaving(true);
   try{
+   // Turn the camera photos into one PDF before anything is saved, so a failure here leaves nothing half-done.
+   let upload=file;
+   if(photos.length){
+    try{upload=await photosToPdf(photos.map(photo=>photo.blob),`${name}-${date}`);}
+    catch(cause){throw new Error(cause instanceof Error?cause.message:'The photos could not be turned into a PDF.');}
+   }
    if(!recordSaved){
     if(kind==='Prescription'){
      // Saved straight to the medicines list, so it appears on the Medicines page with its dose and frequency.
@@ -125,14 +143,14 @@ export default function UploadPage(){
     if(allergy.trim())await addRecord({id:'',kind:'Allergy',title:allergy.trim(),hospital:hospitalName||'Patient reported',date,diagnosis:allergy.trim(),details:'',status:'reported'});
     setRecordSaved(true);
    }
-   if(file){
-    const form=new FormData();form.set('file',file);form.set('title',name);form.set('date',date);
+   if(upload){
+    const form=new FormData();form.set('file',upload);form.set('title',name);form.set('date',date);
     const response=await fetch('/api/patient/documents',{method:'POST',body:form});
     const result=await response.json().catch(()=>({}));
     if(!response.ok)throw new Error(`Your record is saved, but the file did not upload: ${result.error||'please press Save again to retry the upload.'}`);
    }
    setFinished(true);
-   setToast(kind==='Prescription'?'Saved. The medicine is now in your Medicines list.':file?'Saved. The file is in Reports and the entry is in your health history.':'Record saved to your health history.');
+   setToast(kind==='Prescription'?'Saved. The medicine is now in your Medicines list.':upload?'Saved. The file is in Reports and the entry is in your health history.':'Record saved to your health history.');
   }catch(cause){
    setError(cause instanceof Error?cause.message:'Could not save. Please retry.');
   }finally{setSaving(false);}
@@ -158,13 +176,14 @@ export default function UploadPage(){
     <div className="field"><label htmlFor="record-details">{kind==='Prescription'?'Dose and directions':'Result or notes'}</label><textarea id="record-details" maxLength={5000} placeholder={kind==='Prescription'?'For example, 1 tablet after food for 5 days':'Key results or anything the doctor said'} value={details} onChange={event=>setDetails(event.target.value)} disabled={recordSaved}/>{interim&&<span className="row-sub">Hearing: {interim}</span>}</div>
     <div className="upload-tools"><label className="field"><span>Voice input language</span><select value={voiceLanguage} onChange={event=>setVoiceLanguage(event.target.value)} disabled={listening}><option value="bn-IN">Bengali</option><option value="en-IN">English (India)</option></select></label><button type="button" className="btn btn-secondary" onClick={voice} disabled={recordSaved}>{listening?<Square size={15}/>:<Mic size={15}/>}{listening?'Stop':'Speak'}</button></div>
     <div className="field"><label htmlFor="allergy">Allergy or reaction to note (optional)</label><input id="allergy" maxLength={160} placeholder="For example, penicillin" value={allergy} onChange={event=>setAllergy(event.target.value)} disabled={recordSaved}/></div>
-    <div className="field"><label htmlFor="record-file">Attach the {kind==='Prescription'?'prescription':'report'} (photo or PDF)</label><input ref={fileRef} id="record-file" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" capture="environment" onChange={event=>pickFile(event.target.files?.[0]??null)} disabled={finished}/>{file&&<span className="row-sub">Selected: {file.name}</span>}</div>
+    <div className="field"><label htmlFor="record-file">Attach the {kind==='Prescription'?'prescription':'report'} (photo or PDF)</label><input ref={fileRef} id="record-file" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" onChange={event=>pickFile(event.target.files?.[0]??null)} disabled={finished}/>{file&&<span className="row-sub">Selected: {file.name}</span>}</div>
+    <div className="field"><span>Or take photos of the {kind==='Prescription'?'prescription':'report'}</span><PhotoCapture photos={photos} setPhotos={changePhotos} disabled={finished}/></div>
     {error&&<p className="login-error" role="alert">{error}</p>}
-    {!finished?<button className="btn btn-primary" type="submit" disabled={saving}><FileUp size={15}/> {saving?'Saving…':recordSaved?'Retry upload':'Save record'}</button>
+    {!finished?<button className="btn btn-primary" type="submit" disabled={saving}><FileUp size={15}/> {saving?(photos.length?'Making PDF and saving…':'Saving…'):recordSaved?'Retry upload':'Save record'}</button>
     :<div style={{display:'grid',gap:9}}><p className="login-notice" role="status"><CheckCircle2 size={14}/> Saved.{alertCount>0?` The safety check found ${alertCount} thing${alertCount===1?'':'s'} for your doctor to review.`:''}</p>{kind==='Prescription'&&<Link className="btn btn-secondary" href="/patient/medicines">View my medicines</Link>}<Link className="btn btn-secondary" href="/patient/reports">View reports</Link><Link className="btn btn-secondary" href="/patient/history">View health history</Link><button type="button" className="btn btn-primary" onClick={reset}>Add another record</button></div>}
    </form>
   </Card></div><div>
-   <Card className="section-card"><div className="card-heading"><h2 className="card-title">Your information stays yours</h2><UploadCloud size={17} color="#6290a9"/></div><div className="record-preview"><h4>Saved in one step</h4><p>Pressing Save adds the medicine to your Medicines list, or the report to your health history, and uploads any attached file to Reports. Entries are marked patient reported until a clinician verifies them. Files go to a private Supabase bucket.</p></div><div style={{height:13}}/><PrivacyNote>Your changes are sent to your signed-in Swasthya Setu account.</PrivacyNote></Card>
+   <Card className="section-card"><div className="card-heading"><h2 className="card-title">Your information stays yours</h2><UploadCloud size={17} color="#6290a9"/></div><div className="record-preview"><h4>Saved in one step</h4><p>Pressing Save adds the medicine to your Medicines list, or the report to your health history, and uploads any attached file to Reports. Photos you take are combined into one PDF on your device first. Entries are marked patient reported until a clinician verifies them. Files go to a private Supabase bucket.</p></div><div style={{height:13}}/><PrivacyNote>Your changes are sent to your signed-in Swasthya Setu account.</PrivacyNote></Card>
    <Card className="section-card" style={{marginTop:14}}><div className="card-heading"><h2 className="card-title">Status</h2><Status tone={finished?'green':'warn'}>{finished?'Saved':'Not saved yet'}</Status></div><div className="record-preview"><p>{kind==='Prescription'?'The medicine is checked against your allergies and current medicines when a doctor opens your record.':'Standard report types help the system warn when the same test is repeated too soon.'}</p></div></Card>
   </div></div>
   {toast&&<Toast message={toast} onDone={()=>setToast('')}/>}
