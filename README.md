@@ -149,8 +149,8 @@ Proof:
 
 | Name | Role | GitHub |
 | --- | --- | --- |
-| Indranil Saha | Lead developer: backend and API routes, database and security, Geniffy memory integration, voice, QR and photo features, testing and deployment | [@indranil-noobie](https://github.com/indranil-noobie) |
-| Sudip Seth | Idea and problem research, frontend and design feedback, demo and testing | [@sudipseth416-cmyk](https://github.com/sudipseth416-cmyk) |
+| Indranil Saha | Developer: backend and API routes, database and security, Geniffy memory integration, voice, QR and photo features, testing | [@indranil-noobie](https://github.com/indranil-noobie) |
+| Sudip Seth | Idea and problem research, frontend and design feedback, deployment, demo | [@sudipseth416-cmyk](https://github.com/sudipseth416-cmyk) |
 
 ## Submission checklist
 
