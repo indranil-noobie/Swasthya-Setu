@@ -31,9 +31,20 @@
 | | |
 | --- | --- |
 | Video (3 minutes) | <link> |
-| Live app | <link> |
+| Live app | [https://swasthya-setu-khaki-rho.vercel.app/](https://swasthya-setu-khaki-rho.vercel.app/) |
 | Slides (PDF) | [docs/slides.pdf](docs/slides.pdf) |
 | Problem statement | PS-01 · Continuity of Care Across Hospitals ([all statements](https://www.buildathon.studio1hq.com/problem-statements)) |
+
+### Judge access
+
+These are test accounts with fake data only. Use them on the live app to see the full flow with Geniffy memory. The sample demo buttons on the home page use fixed data and do not call Geniffy.
+
+| Role | Email | Password |
+| --- | --- | --- |
+| Patient | patienttest731@gmail.com | patient123 |
+| Doctor | doctortest1234567@gmail.com | doc1234 |
+
+Suggested path: log in as the patient, add a record and create a sharing pass. Then log in as the doctor (Doctor log in), enter the pass, and read the memory briefing.
 
 ## The problem
 
@@ -99,7 +110,6 @@ There is no separate `src/server/` folder. In Next.js the server code (API route
 ```bash
 git clone https://github.com/indranil-noobie/Swasthya-Setu.git
 cd Swasthya-Setu
-git checkout change-1
 cp .env.example .env.local   # add your Supabase keys and GENIFFY_API_KEY
 npm install && npm run dev
 ```
