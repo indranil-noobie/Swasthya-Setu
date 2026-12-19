@@ -30,7 +30,7 @@
 
 | | |
 | --- | --- |
-| Video (3 minutes) | <link> |
+| Video (3 minutes) | https://youtu.be/6xb_X4GpCxY?si=AX5oDlIbpy2V8EaM |
 | Live app | [https://swasthya-setu-khaki-rho.vercel.app/](https://swasthya-setu-khaki-rho.vercel.app/) |
 | Slides | [Google Slides deck](https://docs.google.com/presentation/d/1uoUyLHIcPUNgIXYNeEAZJ7aev0w-Hy06/edit?usp=sharing) |
 | Problem statement | PS-01 · Continuity of Care Across Hospitals ([all statements](https://www.buildathon.studio1hq.com/problem-statements)) |
